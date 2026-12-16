@@ -71,10 +71,12 @@ export function initFlipbook(root) {
   applySize(); addEventListener("resize", applySize);
 
   let cur = 0, target = BOOK.initialPeek, dragging = false, lastX = 0, lastT = 0, vel = 0;
+  let autoTimer = 0, pauseAutoUntil = 0;
   const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
   stage.addEventListener("pointerdown", (e) => {
     if (e.button !== 0) return;
     dragging = true; stage.classList.add("dragging");
+    pauseAutoUntil = performance.now() + 4500;
     lastX = e.clientX; lastT = performance.now(); vel = 0;
     stage.setPointerCapture(e.pointerId); e.preventDefault();
   });
@@ -96,15 +98,16 @@ export function initFlipbook(root) {
   stage.addEventListener("pointerup", end);
   stage.addEventListener("pointercancel", end);
   stage.addEventListener("lostpointercapture", end);
-  root.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowRight") { target = clamp(Math.ceil(target + 0.5), 0, count); e.preventDefault(); }
-    else if (e.key === "ArrowLeft") { target = clamp(Math.floor(target - 0.5), 0, count); e.preventDefault(); }
-    else if (e.key === "Home") { target = 0; e.preventDefault(); }
-    else if (e.key === "End") { target = count; e.preventDefault(); }
-  });
 
   let s = 0;
-  runWhileVisible(root, () => {
+  runWhileVisible(root, (dt) => {
+    if (!dragging && performance.now() > pauseAutoUntil) {
+      autoTimer += dt;
+      if (autoTimer >= 2.2) {
+        autoTimer = 0;
+        target = target >= count ? 0 : Math.min(count, Math.floor(target) + 1);
+      }
+    }
     cur += (target - cur) * BOOK.follow;
     const last = count - 1;
     const top = Math.min(Math.floor(cur + 1e-6), last);
@@ -255,14 +258,9 @@ export function initCurvedMenu(root) {
     onEnd: (v) => { dragging = false; vel = clamp(-v * 100, -120, 120) || AUTO; },
   });
   links.forEach((a) => a.addEventListener("click", (e) => { if (moved) e.preventDefault(); }));
-  // hold the ring still while a word is hovered or keyboard-focused so it is easy to click
+  // hold the ring still while a word is hovered so it is easy to click
   let hoverHold = false;
-  links.forEach((a) => {
-    a.addEventListener("pointerenter", () => (hoverHold = true));
-    a.addEventListener("pointerleave", () => (hoverHold = false));
-    a.addEventListener("focus", () => (hoverHold = true));
-    a.addEventListener("blur", () => (hoverHold = false));
-  });
+  links.forEach((a) => { a.addEventListener("pointerenter", () => (hoverHold = true)); a.addEventListener("pointerleave", () => (hoverHold = false)); });
 
   const deg = Math.PI / 180;
   runWhileVisible(root, (dt) => {

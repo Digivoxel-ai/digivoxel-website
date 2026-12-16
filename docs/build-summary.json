@@ -7,11 +7,11 @@
   "whatsappShown": false,
   "routes": 19,
   "indexableRoutes": 18,
-  "files": 35,
+  "files": 36,
   "assetVersions": {
-    "assets/css/style.css": "deb15322fa",
-    "assets/css/consent.css": "f9c140fff1",
-    "assets/js/main.js": "9d6a0b9368",
-    "assets/js/measurement.js": "8405652df9"
+    "assets/css/style.css": "1d4f58d520",
+    "assets/css/consent.css": "9d0bb7ded0",
+    "assets/js/main.js": "12864e619f",
+    "assets/js/measurement.js": "af4bc230e3"
   }
 }

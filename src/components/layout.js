@@ -198,6 +198,7 @@ ${schema.map((s) => jsonLd(s)).join("\n")}
 
   const scripts = () => `<script src="${e(asset("/assets/js/consent-core.js"))}"></script>
 <script type="module" src="${e(asset("/assets/js/main.js"))}"></script>
+<script src="${e(asset("/assets/js/panda-guide.js"))}" defer></script>
 </body>
 </html>`;
 

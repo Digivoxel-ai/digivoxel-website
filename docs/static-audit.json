@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-16T10:10:23.682Z",
+  "date": "2026-12-16T10:25:15.496Z",
   "command": "node scripts/audit-static.js",
   "outDir": "site",
   "counts": {

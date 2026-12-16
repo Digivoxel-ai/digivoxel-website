@@ -1,0 +1,27 @@
+{
+  "tradeName": "DigiVoxel",
+  "legalName": "Anaganaga DigiVoxel",
+  "tagline": "The Voice of Digital",
+  "canonicalOrigin": "https://www.digivoxel.in",
+  "email": "anaganagadigivoxel@gmail.com",
+  "phone": "+91 89196 23252",
+  "phoneE164": "+918919623252",
+  "location": {
+    "label": "India",
+    "footerLabel": "Hyderabad, Telangana, India",
+    "mapsUrl": "https://www.google.com/maps/place/Digivoxel/@17.4567331,78.3745678,18z/data=!3m1!4b1!4m6!3m5!1s0x3bcb930079abeb75:0x5bc58192baabce44!8m2!3d17.4567331!4d78.3752763!16s%2Fg%2F11_0ln3fz_",
+    "timeZone": "Asia/Kolkata"
+  },
+  "whatsapp": {
+    "enabled": false,
+    "verified": false,
+    "e164": "918919623252",
+    "message": "Hi DigiVoxel, I'd like to discuss a project."
+  },
+  "server": {
+    "leadRecipient": "anaganagadigivoxel@gmail.com",
+    "senderAddress": "no-reply@digivoxel.in",
+    "rateLimitDir": "",
+    "trustedProxies": []
+  }
+}

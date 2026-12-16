@@ -1,0 +1,46 @@
+[
+  {
+    "slug": "alongside",
+    "name": "Alongside",
+    "type": "Visual Identity",
+    "short": "A complete visual identity system - logo, typography, colour palette and supporting assets.",
+    "description": "A visual identity project covering logo design, typography, colour palette and asset creation. The outcome is a coherent system that stays recognisable across platforms.",
+    "metrics": ["Visual Identity", "Design"],
+    "website": "",
+    "cover": "cover.jpeg",
+    "gallery": [["tall", "01.jpg"], ["tall", "02.jpg"], ["wide", "03.jpg"], ["wide", "04.jpeg"], ["wide", "05.jpeg"], ["wide", "06.jpeg"]]
+  },
+  {
+    "slug": "hypertech",
+    "name": "Hypertech",
+    "type": "Digital Marketing",
+    "short": "A multi-channel digital marketing campaign spanning paid social, email nurturing and search.",
+    "description": "A multi-channel digital marketing campaign spanning paid social, email nurturing and search ads, with regular creative refreshes and reporting against agreed goals.",
+    "metrics": ["Digital Marketing", "Ads"],
+    "website": "",
+    "cover": "cover.jpeg",
+    "gallery": [["tall", "01.jpg"], ["tall", "02.jpeg"], ["tall", "03.jpeg"], ["tall", "04.jpeg"], ["tall", "05.jpeg"], ["tall", "06.jpeg"], ["video", "hypertech-1.mp4", "07.jpg"], ["video", "hypertech-2.mp4", "08.jpg"]]
+  },
+  {
+    "slug": "redefine-flow",
+    "name": "Redefine Flow",
+    "type": "Brand Strategy",
+    "short": "A brand strategy engagement covering positioning, audience insight and a clear, usable brand roadmap.",
+    "description": "A brand strategy project covering positioning, audience insight and a messaging framework, delivered as a clear roadmap for the next phase of the brand.",
+    "metrics": ["Brand Strategy", "Design"],
+    "website": "",
+    "cover": "cover.jpeg",
+    "gallery": [["tall", "01.jpeg"], ["tall", "02.jpeg"], ["tall", "03.jpeg"], ["tall", "04.jpeg"], ["wide", "05.jpeg"], ["wide", "06.jpeg"]]
+  },
+  {
+    "slug": "recap",
+    "name": "Recap",
+    "type": "Media Planning",
+    "short": "Strategic media planning - the right channels, budgets and timing for the goal, with a post-campaign review.",
+    "description": "A media planning project identifying the most effective channels, budgets and timing for the client's goals, with ad placements optimised to spend smarter rather than more.",
+    "metrics": ["Media Planning", "Design"],
+    "website": "",
+    "cover": "cover.jpeg",
+    "gallery": [["tall", "01.jpeg"], ["tall", "02.jpeg"], ["video", "recap-1.mp4", "03.jpg"], ["video", "recap-2.mp4", "04.jpg"]]
+  }
+]

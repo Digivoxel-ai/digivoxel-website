@@ -1,0 +1,26 @@
+{
+  "trackingEnabled": false,
+  "privacyApproved": false,
+  "containerReviewed": false,
+  "consentVersion": 1,
+  "gtmContainerId": "",
+  "ga4MeasurementId": "",
+  "clarityProjectId": "",
+  "clarityPrivacyReviewed": false,
+  "googleVerificationToken": "",
+  "bingVerificationToken": "",
+  "businessProfileUrl": "",
+  "crm": {
+    "enabled": false,
+    "provider": "",
+    "secretEnvironmentVariable": "DIGIVOXEL_CRM_SECRET"
+  },
+  "socials": {
+    "linkedin": "https://www.linkedin.com/company/digivoxel/",
+    "instagram": "",
+    "facebook": "https://www.facebook.com/share/1DAxpqzcJ7/",
+    "x": "",
+    "youtube": ""
+  },
+  "lookerStudioReportUrl": ""
+}

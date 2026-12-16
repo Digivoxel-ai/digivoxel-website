@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-15T11:36:12.134Z",
+  "command": "node scripts/audit-static.js",
+  "outDir": "site",
+  "counts": {
+    "htmlPages": 19,
+    "internalLinks": 588,
+    "externalLinks": 54,
+    "localAssets": 405,
+    "fragmentLinks": 37,
+    "images": 79
+  },
+  "errors": [],
+  "warnings": [],
+  "status": "PASS"
+}

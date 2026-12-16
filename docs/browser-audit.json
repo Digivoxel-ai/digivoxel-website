@@ -1,0 +1,326 @@
+{
+  "date": "2026-12-15T11:39:11.102Z",
+  "command": "node scripts/browser-test.js",
+  "chrome": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "base": "http://localhost:3000",
+  "total": 63,
+  "passed": 63,
+  "failed": 0,
+  "results": [
+    {
+      "name": "home 320x568: no overflow, no console errors, no broken assets, no external requests",
+      "status": "pass",
+      "detail": "no overflow, 1 h1"
+    },
+    {
+      "name": "home 360x800: no overflow, no console errors, no broken assets, no external requests",
+      "status": "pass",
+      "detail": "no overflow, 1 h1"
+    },
+    {
+      "name": "home 375x667: no overflow, no console errors, no broken assets, no external requests",
+      "status": "pass",
+      "detail": "no overflow, 1 h1"
+    },
+    {
+      "name": "screenshot home 375x667",
+      "status": "pass",
+      "detail": "home-375x667-full.png (375x12000)"
+    },
+    {
+      "name": "home 390x844: no overflow, no console errors, no broken assets, no external requests",
+      "status": "pass",
+      "detail": "no overflow, 1 h1"
+    },
+    {
+      "name": "home 414x896: no overflow, no console errors, no broken assets, no external requests",
+      "status": "pass",
+      "detail": "no overflow, 1 h1"
+    },
+    {
+      "name": "home 430x932: no overflow, no console errors, no broken assets, no external requests",
+      "status": "pass",
+      "detail": "no overflow, 1 h1"
+    },
+    {
+      "name": "home 768x1024: no overflow, no console errors, no broken assets, no external requests",
+      "status": "pass",
+      "detail": "no overflow, 1 h1"
+    },
+    {
+      "name": "screenshot home 768x1024",
+      "status": "pass",
+      "detail": "home-768x1024-full.png (768x11829)"
+    },
+    {
+      "name": "home 1024x768: no overflow, no console errors, no broken assets, no external requests",
+      "status": "pass",
+      "detail": "no overflow, 1 h1"
+    },
+    {
+      "name": "home 1280x800: no overflow, no console errors, no broken assets, no external requests",
+      "status": "pass",
+      "detail": "no overflow, 1 h1"
+    },
+    {
+      "name": "home 1440x900: no overflow, no console errors, no broken assets, no external requests",
+      "status": "pass",
+      "detail": "no overflow, 1 h1"
+    },
+    {
+      "name": "screenshot home 1440x900",
+      "status": "pass",
+      "detail": "home-1440x900-full.png (1425x12000)"
+    },
+    {
+      "name": "home 1920x1080: no overflow, no console errors, no broken assets, no external requests",
+      "status": "pass",
+      "detail": "no overflow, 1 h1"
+    },
+    {
+      "name": "hero 1440: typography, left-aligned 74% white wordmark, no overlaps, single CTA",
+      "status": "pass",
+      "detail": "ratio 0.740, left-aligned ±0.0px, bottom 7.0%, pure white, font \"Mozilla Text\""
+    },
+    {
+      "name": "hero 375: deliberate mobile layout, desktop nav hidden, header available",
+      "status": "pass",
+      "detail": "headline 40.5px, wordmark 78.6% left-aligned, hero 667px, nav hidden"
+    },
+    {
+      "name": "CTA is restrained: no magnetic movement, arrow eases on hover, focus ring visible",
+      "status": "pass",
+      "detail": "no magnetic displacement, arrow 4.0px → 0.0px"
+    },
+    {
+      "name": "hero CTA navigates to the enquiry section and emits no lead/event while tracking is inactive",
+      "status": "pass",
+      "detail": "navigates to #contact, no event or lead while inactive"
+    },
+    {
+      "name": "header: hidden over the desktop hero, fixed and visible after it, no scroll-direction hiding",
+      "status": "pass",
+      "detail": "hero boundary, both scroll directions, anchor load and mobile verified (76px header)"
+    },
+    {
+      "name": "header: transparent, standalone DIGIVOXEL mark, adaptive light/dark theme, single top-left stroke",
+      "status": "pass",
+      "detail": "184px masked mark, white/black theme by section (dark→light→light, resize, anchor), 8px top-left stroke 0→1→0, label stationary"
+    },
+    {
+      "name": "footer: standalone white mark, Maps location, verified socials, white icons, no dock, no services row",
+      "status": "pass",
+      "detail": "360px white masked mark, Maps + LinkedIn/Facebook verified, 4 slots (2 links/2 pending), white 46px icons, no dock, clock IST, legal underline in/out 1.0/0.0, 7 service pages linked, mobile clean"
+    },
+    {
+      "name": "mobile polish: aligned footer rows, optically centred socials, explicit legal rows, single-line email, equal FAQ art regions",
+      "status": "pass",
+      "detail": "rows aligned at 48/76, 4×44px socials centred ±0.5px, legal 2 rows with 1 separator, email 1 line, FAQ art 170x160, header contrast fade"
+    },
+    {
+      "name": "videos 375: every existing panel fits, equal capsule sizes, no layout shift on init",
+      "status": "pass",
+      "detail": "8 panels 37.9×157.5px, 22px margins, 4px gap, section 350px (static 350px)"
+    },
+    {
+      "name": "section labels keep the original uppercase 22px role",
+      "status": "pass",
+      "detail": "#stack:H3 22px/600/uppercase · #gen-videos:H3 22px/600/uppercase · #cases:H3 22px/600/uppercase"
+    },
+    {
+      "name": "growth animation: one readable phrase at a time, always inside the viewport",
+      "status": "pass",
+      "detail": "0:Clarity in Positioning@1.00 · 0.25:Performance Marketing@0.59 · 0.5:Growth Systems@0.33 · 0.75:Content Marketing@0.64 · 1:Analytics & Reporting@1.00"
+    },
+    {
+      "name": "videos: compact section, original heading role, media in view",
+      "status": "pass",
+      "detail": "height 702px, media 203..691, 8 previews"
+    },
+    {
+      "name": "our clients keeps the original tunnel, heading and stat-card treatment",
+      "status": "pass",
+      "detail": "\"Our Clients.\" 230.4px, 4 stats, transparent cards, 20 tunnel images"
+    },
+    {
+      "name": "services: original cylinder, Request Pricing cursor",
+      "status": "pass",
+      "detail": "7 original labels, cylinder 4230px, cursor \"REQUEST PRICING\" rgb(250, 73, 48)"
+    },
+    {
+      "name": "growth animation on mobile: active phrase fits and only one is readable",
+      "status": "pass",
+      "detail": "4 progress samples readable and inside 375px"
+    },
+    {
+      "name": "mobile immersive sections initialise without overflow",
+      "status": "pass",
+      "detail": "services, growth and tunnel initialise at 375px with no overflow"
+    },
+    {
+      "name": "hero screenshot 320x568",
+      "status": "pass",
+      "detail": "hero-320x568.png"
+    },
+    {
+      "name": "hero screenshot 375x667",
+      "status": "pass",
+      "detail": "hero-375x667.png"
+    },
+    {
+      "name": "hero screenshot 390x844",
+      "status": "pass",
+      "detail": "hero-390x844.png"
+    },
+    {
+      "name": "hero screenshot 430x932",
+      "status": "pass",
+      "detail": "hero-430x932.png"
+    },
+    {
+      "name": "hero screenshot 768x1024",
+      "status": "pass",
+      "detail": "hero-768x1024.png"
+    },
+    {
+      "name": "hero screenshot 1024x768",
+      "status": "pass",
+      "detail": "hero-1024x768.png"
+    },
+    {
+      "name": "hero screenshot 1280x720",
+      "status": "pass",
+      "detail": "hero-1280x720.png"
+    },
+    {
+      "name": "hero screenshot 1366x768",
+      "status": "pass",
+      "detail": "hero-1366x768.png"
+    },
+    {
+      "name": "hero screenshot 1440x900",
+      "status": "pass",
+      "detail": "hero-1440x900.png"
+    },
+    {
+      "name": "hero screenshot 1920x1080",
+      "status": "pass",
+      "detail": "hero-1920x1080.png"
+    },
+    {
+      "name": "mobile menu: opens, traps focus, Escape closes and restores focus",
+      "status": "pass",
+      "detail": "open/focus/Escape/restore verified"
+    },
+    {
+      "name": "consent: footer dialog opens, save stores booleans only, no vendor script",
+      "status": "pass",
+      "detail": "dialog accessible, choice stored, no vendor script"
+    },
+    {
+      "name": "contact form: empty submit shows associated errors and sends no request",
+      "status": "pass",
+      "detail": "errors associated, no network"
+    },
+    {
+      "name": "no-JS: content visible and navigation usable",
+      "status": "pass",
+      "detail": "content readable without JS"
+    },
+    {
+      "name": "reduced motion: static fallbacks, no animated stack/cylinder init, no magnetic CTA",
+      "status": "pass",
+      "detail": "all scroll showpieces static, magnetic CTA disabled"
+    },
+    {
+      "name": "375x667: services/stack/testimonials use readable static layout",
+      "status": "pass",
+      "detail": "static lists, stack 479px, no clipping"
+    },
+    {
+      "name": "page /services/: renders with one h1 and no console errors",
+      "status": "pass",
+      "detail": "Brand, Marketing & Media Services in Hyderabad | DigiVoxel (https://www.digivoxel.in/services/)"
+    },
+    {
+      "name": "page /services/seo/: renders with one h1 and no console errors",
+      "status": "pass",
+      "detail": "SEO Services in Hyderabad | SEO Company – DigiVoxel (https://www.digivoxel.in/services/seo/)"
+    },
+    {
+      "name": "page /cases/: renders with one h1 and no console errors",
+      "status": "pass",
+      "detail": "Work – Creative Portfolio and Projects | DigiVoxel (https://www.digivoxel.in/cases/)"
+    },
+    {
+      "name": "page /cases/hypertech/: renders with one h1 and no console errors",
+      "status": "pass",
+      "detail": "Hypertech – Creative Portfolio Piece – DigiVoxel (https://www.digivoxel.in/cases/hypertech/)"
+    },
+    {
+      "name": "page /privacy/: renders with one h1 and no console errors",
+      "status": "pass",
+      "detail": "Privacy Policy & Cookie Choices – DigiVoxel (https://www.digivoxel.in/privacy/)"
+    },
+    {
+      "name": "page /terms/: renders with one h1 and no console errors",
+      "status": "pass",
+      "detail": "Website Terms & Conditions – DigiVoxel (https://www.digivoxel.in/terms/)"
+    },
+    {
+      "name": "page /404.html: renders with one h1 and no console errors",
+      "status": "pass",
+      "detail": "Page Not Found (404) – DigiVoxel (https://www.digivoxel.in/404.html)"
+    },
+    {
+      "name": "mobile /services/seo/: no overflow, one h1, no console errors",
+      "status": "pass",
+      "detail": "no overflow, one h1, assets and console clean"
+    },
+    {
+      "name": "mobile /cases/hypertech/: no overflow, one h1, no console errors",
+      "status": "pass",
+      "detail": "no overflow, one h1, assets and console clean"
+    },
+    {
+      "name": "mobile /about/: no overflow, one h1, no console errors",
+      "status": "pass",
+      "detail": "no overflow, one h1, assets and console clean"
+    },
+    {
+      "name": "mobile /privacy/: no overflow, one h1, no console errors",
+      "status": "pass",
+      "detail": "no overflow, one h1, assets and console clean"
+    },
+    {
+      "name": "screenshot services-1440x900",
+      "status": "pass",
+      "detail": "services-1440x900.png (1425x3560)"
+    },
+    {
+      "name": "screenshot service-detail-1440x900",
+      "status": "pass",
+      "detail": "service-detail-1440x900.png (1425x3711)"
+    },
+    {
+      "name": "screenshot service-detail-375x667",
+      "status": "pass",
+      "detail": "service-detail-375x667.png (375x4994)"
+    },
+    {
+      "name": "screenshot cases-1440x900",
+      "status": "pass",
+      "detail": "cases-1440x900.png (1425x4867)"
+    },
+    {
+      "name": "screenshot notfound-1440x900",
+      "status": "pass",
+      "detail": "notfound-1440x900.png (1425x1010)"
+    },
+    {
+      "name": "flipbook is keyboard operable",
+      "status": "pass",
+      "detail": "arrow key turns a page"
+    }
+  ]
+}

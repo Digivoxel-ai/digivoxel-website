@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-15T11:36:10.901Z",
+  "command": "node scripts/test-static.js",
+  "total": 8,
+  "passed": 8,
+  "failed": 0,
+  "results": [
+    {
+      "name": "two normal builds are byte-identical",
+      "status": "pass"
+    },
+    {
+      "name": "static audit passes on the generated site",
+      "status": "pass"
+    },
+    {
+      "name": "SEO intent map has no cannibalisation and every keyword appears in its title and H1",
+      "status": "pass"
+    },
+    {
+      "name": "normal build stays inactive with mock IDs",
+      "status": "pass"
+    },
+    {
+      "name": "fully gated release build activates",
+      "status": "pass"
+    },
+    {
+      "name": "release with a missing approval gate fails",
+      "status": "pass"
+    },
+    {
+      "name": "release with unverified WhatsApp enabled fails",
+      "status": "pass"
+    },
+    {
+      "name": "contact.php service enum matches the published services",
+      "status": "pass"
+    }
+  ]
+}

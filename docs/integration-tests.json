@@ -1,0 +1,141 @@
+{
+  "date": "2026-12-15T11:36:09.235Z",
+  "command": "node scripts/test-integrations.js",
+  "total": 33,
+  "passed": 33,
+  "failed": 0,
+  "results": [
+    {
+      "name": "invalid JSON fails closed",
+      "status": "pass"
+    },
+    {
+      "name": "expired preference (>180 days) fails closed",
+      "status": "pass"
+    },
+    {
+      "name": "future-dated preference fails closed",
+      "status": "pass"
+    },
+    {
+      "name": "consent version mismatch fails closed",
+      "status": "pass"
+    },
+    {
+      "name": "saved record contains no tracking identifier",
+      "status": "pass"
+    },
+    {
+      "name": "valid record restores analytics and replay",
+      "status": "pass"
+    },
+    {
+      "name": "replay requires analytics",
+      "status": "pass"
+    },
+    {
+      "name": "inactive tracking never shows a banner",
+      "status": "pass"
+    },
+    {
+      "name": "active tracking with no preference shows the banner and denies",
+      "status": "pass"
+    },
+    {
+      "name": "saved analytics-only consent does not grant replay",
+      "status": "pass"
+    },
+    {
+      "name": "replay is denied when Clarity is not configured",
+      "status": "pass"
+    },
+    {
+      "name": "consent update denies ads and grants only analytics",
+      "status": "pass"
+    },
+    {
+      "name": "denial update grants nothing optional",
+      "status": "pass"
+    },
+    {
+      "name": "Clarity consent never grants ads",
+      "status": "pass"
+    },
+    {
+      "name": "legal, error and query-bearing URLs are excluded",
+      "status": "pass"
+    },
+    {
+      "name": "known section anchors remain eligible",
+      "status": "pass"
+    },
+    {
+      "name": "page context is normalised and query-free",
+      "status": "pass"
+    },
+    {
+      "name": "allowlisted event carries only the contract fields",
+      "status": "pass"
+    },
+    {
+      "name": "unknown event names are rejected",
+      "status": "pass"
+    },
+    {
+      "name": "generic emitter cannot fake page_view or generate_lead",
+      "status": "pass"
+    },
+    {
+      "name": "invalid enum values become blank, never raw text",
+      "status": "pass"
+    },
+    {
+      "name": "event allowlist matches the documented contract",
+      "status": "pass"
+    },
+    {
+      "name": "empty integrations config is valid and inactive",
+      "status": "pass"
+    },
+    {
+      "name": "normal build stays inactive even with mock IDs and approvals",
+      "status": "pass"
+    },
+    {
+      "name": "release build activates only with all gates",
+      "status": "pass"
+    },
+    {
+      "name": "release with missing privacy approval fails",
+      "status": "pass"
+    },
+    {
+      "name": "release with missing container review fails",
+      "status": "pass"
+    },
+    {
+      "name": "malformed GTM ID is rejected",
+      "status": "pass"
+    },
+    {
+      "name": "placeholder IDs are rejected",
+      "status": "pass"
+    },
+    {
+      "name": "social URL must be https and on the platform domain",
+      "status": "pass"
+    },
+    {
+      "name": "CRM cannot be enabled without an adapter",
+      "status": "pass"
+    },
+    {
+      "name": "business origin is normalised and must be HTTPS",
+      "status": "pass"
+    },
+    {
+      "name": "server-only business settings are never published",
+      "status": "pass"
+    }
+  ]
+}

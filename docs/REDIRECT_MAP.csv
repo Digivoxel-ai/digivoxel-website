@@ -1,0 +1,31 @@
+url,type,source,current_status,indexable,decision,target,notes,dependency
+/,page,src/pages/home.js,200,true,preserve,,Homepage,canonical origin confirmation
+/about/,page,src/pages/company.js,200,true,preserve,,, 
+/services/,page,src/pages/services.js,200,true,preserve,,Service hub,
+/services/brand-strategy/,page,src/pages/services.js,200,true,preserve,,,Service scope approval
+/services/visual-identity/,page,src/pages/services.js,200,true,preserve,,,Service scope approval
+/services/digital-marketing/,page,src/pages/services.js,200,true,preserve,,,Service scope approval
+/services/performance-marketing/,page,src/pages/services.js,200,true,preserve,,,Service scope approval
+/services/social-media-marketing/,page,src/pages/services.js,200,true,preserve,,,Service scope approval
+/services/seo/,page,src/pages/services.js,200,true,preserve,,,Service scope approval
+/services/media-planning/,page,src/pages/services.js,200,true,preserve,,,Service scope approval
+/cases/,page,src/pages/work.js,200,true,preserve,,Work index,Portfolio approval
+/cases/alongside/,page,src/pages/work.js,200,true,preserve_pending_review,,Client/concept decision,Management decision
+/cases/hypertech/,page,src/pages/work.js,200,true,preserve_pending_review,,Client/concept decision,Management decision
+/cases/redefine-flow/,page,src/pages/work.js,200,true,preserve_pending_review,,Client/concept decision,Management decision
+/cases/recap/,page,src/pages/work.js,200,true,preserve_pending_review,,Client/concept decision,Management decision
+/privacy/,page,src/pages/legal.js,200,true,preserve,,,Legal review
+/terms/,page,src/pages/legal.js,200,true,preserve,,,Legal review
+/404.html,error,src/pages/error.js,404 (server-dependent),false,preserve_noindex,,Excluded from sitemap,Apache ErrorDocument test
+/sitemap.xml,utility,scripts/build.js,200,false,preserve,,17 canonical URLs,
+/robots.txt,utility,scripts/build.js,200,false,preserve,,References sitemap,
+/contact.php,endpoint,src/server/contact.php,405 on GET,false,preserve,,POST only; disallowed in robots,Hosting mail configuration
+/index.html,alias,generated,200,true,redirect_implemented,/ ,301 to / via .htaccess; query string preserved,Apache staging verification
+/services,alias,generated,301 by DirectorySlash,true,pending_verification,/services/,DirectorySlash On must be tested on host,Apache staging verification
+/cases/alongside,alias,generated,301 by DirectorySlash,true,pending_verification,/cases/alongside/,Same,Apache staging verification
+/work/,legacy alias,unknown,unknown,,do_not_guess,,No evidence this URL exists; avoid blanket redirects,Search Console / live crawl data
+/http://digivoxel.in/,host alias,unknown,unknown,,redirect_implemented,https://www.digivoxel.in/,".htaccess 301, one hop, path and query preserved",Apache staging verification; DNS/TLS
+/https://digivoxel.in/,host alias,unknown,unknown,,redirect_implemented,https://www.digivoxel.in/,".htaccess 301, one hop, path and query preserved",Apache staging verification; DNS/TLS
+/http://www.digivoxel.in/,host alias,unknown,unknown,,redirect_implemented,https://www.digivoxel.in/,".htaccess 301 (protocol only), path and query preserved",Apache staging verification; TLS
+/http://www.digivoxel.in/index.html,homepage variant,generated,200,true,redirect_implemented,https://www.digivoxel.in/,"One-hop combined host+index rule",Apache staging verification
+/https://www.digivoxel.in/index.html,homepage variant,generated,200,true,redirect_implemented,https://www.digivoxel.in/,301 to / via .htaccess,Apache staging verification

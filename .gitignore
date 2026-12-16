@@ -1,0 +1,61 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+config.local.php
+config.secrets.php
+secrets/
+private-config/
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+.dev.vars
+.wrangler/
+
+# Dependencies
+node_modules/
+vendor/
+
+# Database dumps and backups
+*.sql.gz
+*.dump
+*.bak
+*.backup
+backups/
+database/dumps/
+exports/
+storage/leads/
+
+# Archives
+*.zip
+*.rar
+*.7z
+
+# Local logs and runtime files
+*.log
+logs/
+storage/logs/
+storage/cache/
+storage/sessions/
+
+# Screenshots and test artefacts
+docs/screenshots/*.tmp.png
+tests/fixtures/private/
+test-results/
+playwright-report/
+coverage/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+
+# Build bookkeeping
+# Deployable website files are intentionally committed
+.build-manifest.json
+# Generated QA screenshots
+docs/screenshots/

@@ -1,0 +1,19 @@
+{
+  "name": "digivoxel-website",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DigiVoxel - The Voice of Digital. Static Node-generated marketing website with PHP enquiry endpoint.",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "dev": "node scripts/serve.js",
+    "audit": "node scripts/audit-static.js",
+    "test": "node scripts/test-integrations.js && node scripts/test-static.js",
+    "test:integrations": "node scripts/test-integrations.js",
+    "test:static": "node scripts/test-static.js",
+    "test:php": "node scripts/test-php.js",
+    "build:release": "node scripts/build.js --release"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Branding page - direction preview</title>
+<style>
+@font-face { font-family: "Mozilla Text"; src: url("http://localhost:3000/assets/fonts/mozilla-text.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Inter Display"; src: url("http://localhost:3000/assets/fonts/inter-display-300.woff2") format("woff2"); font-display: swap; }
+:root { --bg:#000; --fg:#fff; --mut:rgba(255,255,255,.58); --line:rgba(255,255,255,.16); --acc:#fb4930; --fh:"Mozilla Text", Arial, sans-serif; --fd:"Inter Display", Arial, sans-serif; --pad:clamp(20px, 5vw, 72px); }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); }
+body { margin: 0; font-family: var(--fd); background: var(--bg); color: var(--fg); }
+a { color: inherit; text-decoration: none; }
+.preview-bar { display: flex; justify-content: space-between; gap: 16px; padding: 14px var(--pad); border-bottom: 1px solid var(--line); font: 600 9px/1 var(--fh); letter-spacing: .8px; text-transform: uppercase; color: var(--mut); }
+.preview-bar b { color: var(--acc); }
+.wrap { padding: 0 var(--pad); }
+.hero { display: grid; grid-template-columns: minmax(0,1.05fr) minmax(0,.95fr); gap: clamp(32px, 6vw, 96px); align-items: center; padding: clamp(56px, 9vw, 120px) 0 clamp(44px, 7vw, 90px); }
+.eyebrow { margin: 0 0 16px; font: 700 10px/1 var(--fh); letter-spacing: .9px; text-transform: uppercase; color: var(--acc); }
+h1 { margin: 0 0 24px; font: 600 clamp(40px, 6.6vw, 96px)/.96 var(--fh); letter-spacing: -.045em; }
+.lede { margin: 0 0 30px; max-width: 540px; font-size: clamp(16px, 1.5vw, 19px); line-height: 1.55; color: var(--mut); }
+.actions { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; }
+.btn { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 24px; background: var(--acc); color: #fff; font: 700 13px/1 var(--fh); border-radius: 999px; }
+.text-link { font: 600 11px/1 var(--fh); letter-spacing: .5px; text-transform: uppercase; color: var(--mut); }
+.board { border: 1px solid var(--line); background: #080808; padding: clamp(20px, 3vw, 34px); display: grid; gap: 18px; }
+.board-top { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--line); padding-bottom: 14px; font: 600 9px/1 var(--fh); letter-spacing: .7px; text-transform: uppercase; color: var(--mut); }
+.board-top b { color: var(--acc); }
+.spark { position: relative; aspect-ratio: 16/9; border: 1px solid var(--line); display: grid; place-items: center; overflow: hidden; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 25% 25%; }
+.spark svg { width: 62%; height: auto; overflow: visible; }
+.board-foot { display: flex; justify-content: space-between; gap: 12px; font: 600 9px/1.4 var(--fh); letter-spacing: .5px; text-transform: uppercase; color: var(--mut); }
+.rail { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: clamp(40px, 6vw, 72px) 0; }
+.rail-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; margin-bottom: 30px; }
+h2 { margin: 0; font: 600 clamp(26px, 3.4vw, 46px)/1.02 var(--fh); letter-spacing: -.03em; }
+.rail-head p { margin: 0; max-width: 360px; color: var(--mut); font-size: 13px; line-height: 1.5; }
+.stages { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.stage { background: #050505; padding: 20px; min-height: 230px; display: flex; flex-direction: column; gap: 14px; }
+.stage-n { font: 700 9px/1 var(--fh); letter-spacing: .6px; color: var(--acc); }
+.stage h3 { margin: 0; font: 600 18px/1.1 var(--fh); }
+.stage p { margin: 0; color: var(--mut); font-size: 12px; line-height: 1.5; }
+.stage-art { margin-top: auto; border-top: 1px solid var(--line); padding-top: 14px; height: 80px; display: flex; align-items: center; justify-content: center; }
+.idea { width: 26px; height: 26px; border: 1px solid var(--acc); border-radius: 50% 50% 50% 4px; transform: rotate(-12deg); }
+.lang { font: 600 22px/1 var(--fh); letter-spacing: -.03em; }
+.lang s { text-decoration-color: var(--acc); }
+.mark { width: 54px; height: 54px; border: 1px solid var(--fg); display: grid; place-items: center; font: 600 15px var(--fh); }
+.sys { display: flex; gap: 5px; }
+.sys i { width: 18px; height: 18px; display: block; border: 1px solid var(--line); }
+.split { display: grid; grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); gap: clamp(28px, 5vw, 80px); padding: clamp(44px, 7vw, 90px) 0; border-bottom: 1px solid var(--line); align-items: center; }
+.copy p { margin: 0 0 18px; color: var(--mut); font-size: 14px; line-height: 1.65; max-width: 440px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tags span { border: 1px solid rgba(251,73,48,.4); color: var(--acc); padding: 6px 8px; font: 600 9px/1 var(--fh); letter-spacing: .5px; text-transform: uppercase; }
+.construct { border: 1px solid var(--line); background: #080808; padding: 16px; }
+.construct svg { width: 100%; height: auto; display: block; }
+.construct-cap { display: flex; justify-content: space-between; margin-top: 12px; font: 600 9px/1 var(--fh); letter-spacing: .5px; text-transform: uppercase; color: var(--mut); }
+.apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding: clamp(40px, 6vw, 72px) 0; }
+.app { border: 1px solid var(--line); background: #080808; min-height: 220px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; }
+.app.a { background: var(--acc); color: #fff; }
+.app.b { background: #f2f2f2; color: #000; }
+.app-label { font: 600 9px/1 var(--fh); letter-spacing: .6px; text-transform: uppercase; opacity: .7; }
+.app-mark { font: 600 clamp(18px, 2vw, 26px)/1 var(--fh); letter-spacing: -.03em; }
+.app-note { font-size: 11px; line-height: 1.5; opacity: .7; }
+.foot { padding: 22px 0 40px; border-top: 1px solid var(--line); font-size: 12px; color: var(--mut); }
+@media (max-width: 1024px) { .hero { grid-template-columns: 1fr; } .stages { grid-template-columns: 1fr 1fr; } .split { grid-template-columns: 1fr; } }
+@media (max-width: 809.98px) { .apps { grid-template-columns: 1fr; } .rail-head { align-items: flex-start; flex-direction: column; } }
+@media (max-width: 600px) { .stages { grid-template-columns: 1fr; } .stage { min-height: 0; } .hero { padding-top: 40px; } }
+</style>
+</head>
+<body>
+<div class="preview-bar"><span><b>Direction preview</b> - Branding only</span><span>DigiVoxel / not production</span></div>
+<div class="wrap">
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Brand &amp; Identity</p>
+      <h1>Branding Agency in Hyderabad.</h1>
+      <p class="lede">Branding is the whole system - what you stand for, how you sound and how you look. We combine brand strategy and visual identity so the pieces reinforce each other instead of drifting apart.</p>
+      <div class="actions"><span class="btn">Discuss Branding →</span><span class="text-link">What you receive →</span></div>
+    </div>
+    <div class="board" aria-label="Identity specimen board">
+      <div class="board-top"><span>Specimen 01</span><b>Idea → Identity</b></div>
+      <div class="spark">
+        <svg viewBox="0 0 320 180" role="img" aria-label="Construction sketch">
+          <g fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1"><circle cx="160" cy="90" r="56"/><circle cx="160" cy="90" r="38"/><path d="M40 90h240M160 14v152"/><path d="M104 34l112 112M216 34L104 146"/></g>
+          <path d="M160 46 196 90 160 134 124 90Z" fill="none" stroke="#fb4930" stroke-width="2"/>
+          <path d="M124 90h72M160 46v88" stroke="#fb4930" stroke-width="1"/>
+          <circle cx="160" cy="90" r="5" fill="#fb4930"/>
+        </svg>
+      </div>
+      <div class="board-foot"><span>Geometry / optical balance</span><span>Clear space 1x</span></div>
+    </div>
+  </section>
+
+  <section class="rail">
+    <div class="rail-head"><h2>From idea to identity.</h2><p>A continuous specimen sheet rather than eight disconnected blocks: each stage keeps what the previous one decided.</p></div>
+    <div class="stages">
+      <article class="stage"><span class="stage-n">01 / IDEA</span><h3>What is the business actually?</h3><p>The offer, the audience and the tension worth resolving.</p><div class="stage-art"><span class="idea"></span></div></article>
+      <article class="stage"><span class="stage-n">02 / LANGUAGE</span><h3>Position and message</h3><p>One position, a proof line and the words the team can repeat.</p><div class="stage-art"><span class="lang">Less <s>noise</s>. More reason.</span></div></article>
+      <article class="stage"><span class="stage-n">03 / MARK</span><h3>The recognisable core</h3><p>Mark, lockups and the rules that keep them legible.</p><div class="stage-art"><span class="mark">DV</span></div></article>
+      <article class="stage"><span class="stage-n">04 / SYSTEM</span><h3>Make it live anywhere</h3><p>Type, colour, pattern and applications your team can run.</p><div class="stage-art"><span class="sys"><i style="background:#fff"></i><i style="background:#fb4930"></i><i style="background:#f2f2f2"></i><i style="background:#0a0a0a"></i></span></div></article>
+    </div>
+  </section>
+
+  <section class="split">
+    <div class="copy">
+      <p class="eyebrow">The mark</p>
+      <h2>Built, not decorated.</h2>
+      <p>A mark is shown with its construction grid, clear space and one-colour behaviour - the same decisions that later appear in the guideline.</p>
+      <div class="tags"><span>Logo lockups</span><span>Type scale</span><span>Colour roles</span></div>
+    </div>
+    <div class="construct">
+      <svg viewBox="0 0 520 320" role="img" aria-label="Logo construction grid">
+        <g stroke="rgba(255,255,255,.16)" fill="none"><path d="M20 20h480v280H20z"/><path d="M20 90h480M20 160h480M20 230h480M140 20v280M260 20v280M380 20v280"/></g>
+        <g fill="none" stroke="#fb4930" stroke-width="1.5"><circle cx="260" cy="160" r="72"/><circle cx="260" cy="160" r="44"/><path d="M260 88v144M188 160h144"/></g>
+        <text x="260" y="172" font-family="Mozilla Text, Arial" font-size="46" font-weight="600" text-anchor="middle" fill="#fff">DV</text>
+        <g fill="rgba(255,255,255,.45)" font-family="Mozilla Text, Arial" font-size="9" letter-spacing="1"><text x="196" y="82">OPTICAL CAP</text><text x="338" y="164">CLEAR SPACE</text><text x="196" y="248">BASELINE</text></g>
+      </svg>
+      <div class="construct-cap"><span>Grid 8pt</span><span>1 colour / reversed</span></div>
+    </div>
+  </section>
+
+  <section class="apps">
+    <div class="app a"><span class="app-label">Application 01</span><span class="app-mark">Launch<br>campaign</span><span class="app-note">Illustrative application - not client work.</span></div>
+    <div class="app b"><span class="app-label">Application 02</span><span class="app-mark">print<br>system</span><span class="app-note">Illustrative application - not client work.</span></div>
+    <div class="app"><span class="app-label">Application 03</span><span class="app-mark">Digital<br>kit</span><span class="app-note">Illustrative application - not client work.</span></div>
+  </section>
+  <div class="foot">Preview of a Branding-only direction. Real deliverables, process, FAQs and the enquiry CTA would remain in the live page beneath this visual narrative.</div>
+</div>
+</body>
+</html>

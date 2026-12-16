@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-14T11:21:02.242Z",
+  "command": "node scripts/test-php.js",
+  "status": "blocked",
+  "reason": "PHP CLI is not installed in this environment; the endpoint could not be executed.",
+  "reproduce": "Install PHP 8+ and run: php -l src/server/contact.php && node scripts/test-php.js",
+  "passed": 0,
+  "failed": 0,
+  "blocked": 1,
+  "results": []
+}

@@ -1,0 +1,17 @@
+{
+  "release": false,
+  "trackingActive": false,
+  "gtmConfigured": false,
+  "ga4Configured": false,
+  "clarityConfigured": false,
+  "whatsappShown": false,
+  "routes": 19,
+  "indexableRoutes": 18,
+  "files": 35,
+  "assetVersions": {
+    "assets/css/style.css": "deb15322fa",
+    "assets/css/consent.css": "f9c140fff1",
+    "assets/js/main.js": "9d6a0b9368",
+    "assets/js/measurement.js": "8405652df9"
+  }
+}

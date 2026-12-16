@@ -1,0 +1,83 @@
+# Apache settings for the DigiVoxel deployment root.
+# Only the contents of site/ are deployed. Behaviour depends on the host's
+# Apache/PHP configuration - see docs/DEPLOYMENT_ROLLBACK.md.
+
+ErrorDocument 404 /404.html
+DirectoryIndex index.html
+DirectorySlash On
+Options -Indexes
+
+<IfModule mod_mime.c>
+  AddType video/mp4 .mp4
+  AddType video/webm .webm
+  AddType font/woff2 .woff2
+  AddType text/javascript .js
+  AddType image/webp .webp
+  AddType application/xml .xml
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json application/xml image/svg+xml text/plain
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType application/xml "access plus 0 seconds"
+  ExpiresByType text/plain "access plus 0 seconds"
+  ExpiresByType application/json "access plus 0 seconds"
+  ExpiresByType text/css "access plus 7 days"
+  ExpiresByType text/javascript "access plus 7 days"
+  ExpiresByType image/jpeg "access plus 30 days"
+  ExpiresByType image/png "access plus 30 days"
+  ExpiresByType image/webp "access plus 30 days"
+  ExpiresByType image/svg+xml "access plus 30 days"
+  ExpiresByType video/mp4 "access plus 30 days"
+  ExpiresByType video/webm "access plus 30 days"
+  ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+  <FilesMatch "\.php$">
+    Header always set Cache-Control "no-store, max-age=0"
+  </FilesMatch>
+  # HSTS is intentionally NOT enabled until HTTPS and all subdomains are
+  # approved and verified. Do not add preload without explicit authorisation.
+  # Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+  #
+  # A Content-Security-Policy needs a reviewed nonce/hash strategy for the
+  # inline consent defaults and GTM. Do not ship a permissive wildcard policy.
+</IfModule>
+
+# Block accidental exposure of source/docs/secrets if they are ever copied to
+# the web root. Apache 2.4 syntax.
+<FilesMatch "(^\.)|(\.(env|ini|log|md|map|bak|sql|sh|json|lock)$)">
+  Require all denied
+</FilesMatch>
+
+# Canonical host/HTTPS redirects. Preferred origin: https://www.digivoxel.in
+# One hop for every homepage variant, then index.html normalisation.
+# Query strings are preserved (Apache appends them when the target has no "?").
+# If the site is ever served through a TLS-terminating proxy, %{HTTPS} may be
+# wrong; configure the proxy/server instead of trusting spoofable headers.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Wrong protocol and/or wrong host AND an index.html path -> direct to the canonical directory.
+  RewriteCond %{HTTPS} !=on [OR]
+  RewriteCond %{HTTP_HOST} !^www\.digivoxel\.in$ [NC]
+  RewriteRule ^(.*/)?index\.html$ https://www.digivoxel.in/$1 [R=301,L]
+
+  # Any other path on the wrong protocol/host -> same path on HTTPS www.
+  RewriteCond %{HTTPS} !=on [OR]
+  RewriteCond %{HTTP_HOST} !^www\.digivoxel\.in$ [NC]
+  RewriteRule ^ https://www.digivoxel.in%{REQUEST_URI} [R=301,L]
+
+  # Already on the canonical origin: /index.html and */index.html -> directory URL.
+  RewriteRule ^(.*/)?index\.html$ /$1 [R=301,L]
+</IfModule>
+

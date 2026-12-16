@@ -1067,14 +1067,17 @@ html.menu-open, html.menu-open body { overflow: hidden; }
   min-height: 44px; padding: 0; border: 0; background: none; color: #fff; text-decoration: none;
 }
 .hero-cta:hover { background: none; color: #fff; }
+.hero-cta:focus-visible { outline: none; }
 .hero-cta-surface {
   display: inline-flex; align-items: center; justify-content: center; gap: 9px;
   min-height: 44px; padding: 0 22px; border-radius: 999px;
   background: var(--orange); color: #fff;
   font-family: var(--f-head); font-weight: 700; font-size: 13px; line-height: 1; letter-spacing: .02em;
-  transition: background-color .2s var(--ease), box-shadow .2s var(--ease);
+  box-shadow: 0 4px 16px rgba(251, 73, 48, .22);
+  transition: background-color .2s var(--ease), box-shadow .2s var(--ease), transform .15s var(--ease);
 }
-.hero-cta:hover .hero-cta-surface, .hero-cta:focus-visible .hero-cta-surface { background: #e04327; box-shadow: 0 0 18px rgba(251, 73, 48, .28); }
+.hero-cta:hover .hero-cta-surface, .hero-cta:focus-visible .hero-cta-surface { background: #e04327; box-shadow: 0 0 20px rgba(251, 73, 48, .38); }
+.hero-cta:active .hero-cta-surface { transform: scale(0.98); }
 .hero-cta-arrow { display: inline-flex; transition: transform .2s var(--ease); }
 .hero-cta-arrow svg { width: 15px; height: 10px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .hero-cta:hover .hero-cta-arrow, .hero-cta:focus-visible .hero-cta-arrow { transform: translateX(4px); }
@@ -1085,14 +1088,16 @@ html.menu-open, html.menu-open body { overflow: hidden; }
 .hero-links a::after { content: none; }
 .hero-links a:hover, .hero-links a:focus-visible { transform: translateX(-4px); opacity: .82; }
 
-/* Bottom wordmark - DIGIVOXEL only, aligned with the upper copy */
-.hero-bottom { margin-top: auto; padding: clamp(18px, 4vh, 40px) 0 clamp(40px, 7vh, 90px); }
-.hero-wordmark { width: 74%; margin: 0; }
+/* Bottom wordmark - DIGIVOXEL centered proportionally */
+.hero-bottom { margin-top: auto; padding: clamp(24px, 4.5vh, 48px) 0 clamp(40px, 7vh, 84px); }
+.hero-wordmark { width: min(86%, 1040px); max-width: 100%; margin: 0 auto; }
 .hero-wordmark picture, .hero-wordmark img { display: block; width: 100%; height: auto; }
+.hero-wordmark img { filter: brightness(0) invert(1) drop-shadow(0 4px 16px rgba(0, 0, 0, 0.35)); }
 
 /* Scroll indicator - bottom right, clear of the wordmark */
-.scroll-down { position: absolute; right: var(--pad); bottom: clamp(36px, 6vh, 64px); z-index: 3; display: flex; align-items: center; gap: 12px; }
+.scroll-down { position: absolute; right: var(--pad); bottom: clamp(10px, 1.8vh, 20px); z-index: 3; display: flex; align-items: center; gap: 12px; }
 .scroll-down .label { font-family: var(--f-head); font-weight: 600; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #fff; }
+.scroll-down svg { stroke: #fff; }
 .scroll-down .ring { flex: none; }
 .scroll-down:focus-visible { outline: 2px solid var(--orange); outline-offset: 6px; }
 
@@ -1115,7 +1120,7 @@ html.menu-open, html.menu-open body { overflow: hidden; }
 }
 @media (min-width: 810px) and (max-width: 1199.98px) {
   .hero-bottom { padding-bottom: clamp(34px, 6vh, 64px); }
-  .hero-wordmark { width: 78%; }
+  .hero-wordmark { width: min(90%, 720px); margin: 0 auto; }
 }
 @media (max-width: 809.98px) {
   .hero .container { padding: 92px 20px 0; }
@@ -1125,7 +1130,7 @@ html.menu-open, html.menu-open body { overflow: hidden; }
   .hero-support { max-width: 330px; font-size: 14px; }
   .hero-cta-surface { min-height: 48px; padding: 0 20px; font-size: 14px; }
   .hero-bottom { padding-top: 34px; padding-bottom: calc(clamp(20px, 4vh, 36px) + env(safe-area-inset-bottom)); }
-  .hero-wordmark { width: 88%; }
+  .hero-wordmark { width: min(92%, 520px); margin: 0 auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   .js .hero-line > span, .js .hero-support, .js .hero-cta, .js .hero-wordmark { animation: none; }
@@ -1413,7 +1418,7 @@ a.svc-example-label:hover { text-decoration: underline; text-underline-offset: 3
   /* Hero: centre the whole copy group between the header and the wordmark. */
   .hero-top { flex-direction: column; justify-content: center; align-items: flex-start; }
   .hero .container { padding-top: clamp(84px, 13vh, 108px); }
-  .hero-wordmark { width: min(88%, 560px); }
+  .hero-wordmark { width: min(92%, 560px); margin: 0 auto; }
 
   /* One section rhythm instead of desktop paddings on phones. */
   .welcome, .gen-images, .process, .faq, .contact { padding-top: var(--m-space); padding-bottom: var(--m-space); }
@@ -1448,7 +1453,7 @@ a.svc-example-label:hover { text-decoration: underline; text-underline-offset: 3
   .hero-display { font-size: clamp(52px, 6.6vw, 78px); }
   .hero-support { max-width: 460px; font-size: clamp(16px, 1.55vw, 18px); }
   .hero-cta-surface { min-height: 48px; padding: 0 26px; font-size: 15px; }
-  .hero-wordmark { width: 70%; }
+  .hero-wordmark { width: min(84%, 1040px); margin: 0 auto; }
 }
 
 @media (min-width: 641px) and (max-width: 809.98px) {

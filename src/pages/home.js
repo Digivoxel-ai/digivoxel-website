@@ -82,7 +82,7 @@ ${layout.header({ hiddenOnHero: true, current: "/" })}
           <span class="hero-line"><span>brand grow.</span></span>
         </p>
         <p class="hero-support">Brand strategy, digital marketing, design and media planning for businesses ready to scale.</p>
-        <a class="hero-cta" href="#contact" data-track="cta" data-action="enquiry" data-placement="hero" style="background:linear-gradient(135deg, #ff2e63 0%, #e11d74 100%); border:1.5px solid rgba(255,140,185,0.75); box-shadow:0 0 24px rgba(255,46,126,0.72), 0 0 42px rgba(236,72,153,0.38);">
+        <a class="hero-cta" href="#contact" data-track="cta" data-action="enquiry" data-placement="hero">
           <span class="hero-cta-surface">
             <span class="hero-cta-label">Book a Discovery Call</span>
             <span class="hero-cta-arrow" aria-hidden="true"><svg viewBox="0 0 18 12"><path d="M1 6h15M11 1l5 5-5 5"/></svg></span>

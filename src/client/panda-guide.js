@@ -964,8 +964,10 @@
     tiltEl.style.transform = `perspective(420px) rotateX(${lookTiltX.toFixed(1)}deg) rotateY(${lookTiltY.toFixed(1)}deg) scaleX(${facing})`;
     el.style.transform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0)`;
 
-    const bx = clamp(curX - 24, 8, window.innerWidth - 250);
-    const by = clamp(curY - 36, 8, window.innerHeight - 44);
+    const heroCopy = r ? document.querySelector(".hero-copy") : null;
+    const minBubbleY = heroCopy ? Math.max(8, heroCopy.getBoundingClientRect().bottom + 8) : 8;
+    const bx = clamp(curX - 24, 8, window.innerWidth - 260);
+    const by = clamp(curY - 36, minBubbleY, window.innerHeight - 44);
     bubble.style.transform = `translate3d(${bx.toFixed(1)}px, ${by.toFixed(1)}px, 0)`;
 
     if (

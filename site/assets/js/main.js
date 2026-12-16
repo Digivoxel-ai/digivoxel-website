@@ -348,3 +348,56 @@ const vio = new IntersectionObserver((entries) => entries.forEach((entry) => {
 }));
 $$("video").forEach((video) => vio.observe(video));
 if (reduced) $$("[data-ambient-video]").forEach((video) => { video.autoplay = false; video.pause(); });
+
+/* ---------------- Hash anchor scroll stabilizer ----------------
+   Tall sticky sections (.services-band, [data-stack], .testimonials) start with
+   .is-static and expand when IntersectionObserver removes .is-static. Jumping
+   directly to #contact (e.g. from "Book a Discovery Call" or "/#contact") can
+   land mid-page on "Our Clients" if those sections expand after the jump.
+   Removing .is-static before scrolling and re-aligning after load fixes this. */
+function prepareScrollSections() {
+  if (reduced) return;
+  $$(".services.is-static, [data-stack].is-static, .flipbook.is-static, .gen-videos.is-static, .testimonials.is-static").forEach((el) => {
+    el.classList.remove("is-static");
+  });
+}
+
+function scrollToHash(hash, behavior = "smooth") {
+  if (!hash || hash === "#") return;
+  let target = null;
+  try { target = document.getElementById(hash.slice(1)); } catch { return; }
+  if (!target) return;
+  prepareScrollSections();
+  void document.body.offsetHeight;
+  const top = target.getBoundingClientRect().top + scrollY;
+  window.scrollTo({ top, behavior });
+  if (behavior === "auto") {
+    requestAnimationFrame(() => {
+      const nextTop = target.getBoundingClientRect().top + scrollY;
+      if (Math.abs(nextTop - scrollY) > 4) window.scrollTo({ top: nextTop, behavior: "auto" });
+    });
+  }
+}
+
+document.addEventListener("click", (event) => {
+  const link = event.target.closest("a[href]");
+  if (!link) return;
+  const raw = link.getAttribute("href") || "";
+  let hash = "";
+  if (raw.startsWith("#") && raw.length > 1) hash = raw;
+  else if (raw.startsWith("/#") && location.pathname === "/") hash = raw.slice(1);
+  if (!hash) return;
+  const target = document.getElementById(hash.slice(1));
+  if (!target) return;
+  event.preventDefault();
+  history.replaceState(null, "", hash);
+  scrollToHash(hash, reduced ? "auto" : "smooth");
+});
+
+if (location.hash && location.hash.length > 1) {
+  scrollToHash(location.hash, "auto");
+  addEventListener("load", () => scrollToHash(location.hash, "auto"), { once: true });
+}
+addEventListener("hashchange", () => {
+  if (location.hash && location.hash.length > 1) scrollToHash(location.hash, reduced ? "auto" : "smooth");
+});

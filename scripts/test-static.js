@@ -123,9 +123,9 @@ test("release with unverified WhatsApp enabled fails", () => withTempDir((dir) =
 }));
 
 test("contact.php service enum matches the published services", () => {
-  const php = read(path.join(ROOT, "src", "server", "contact.php"));
-  const block = php.match(/const DV_SERVICE_SLUGS = \[([\s\S]*?)\];/);
-  assert(block, "DV_SERVICE_SLUGS not found in contact.php");
+  const php = read(path.join(ROOT, "src", "server", "lib", "Leads.php"));
+  const block = php.match(/public const SERVICE_SLUGS = \[([\s\S]*?)\];/);
+  assert(block, "SERVICE_SLUGS not found in LeadValidator");
   const phpSlugs = [...block[1].matchAll(/'([a-z0-9-]+)'/g)].map((m) => m[1]).sort();
   const contentSlugs = require("../src/content/services").map((s) => s.slug).sort();
   assert(JSON.stringify(phpSlugs) === JSON.stringify(contentSlugs), `PHP enum ${phpSlugs} != content ${contentSlugs}`);

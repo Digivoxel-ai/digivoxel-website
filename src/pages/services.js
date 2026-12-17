@@ -110,6 +110,7 @@ module.exports = function servicesPages(ctx) {
           <div class="svc-dir-copy">
             <h3 id="svc-title-${e(s.slug)}">${e(s.name)}</h3>
             <p id="svc-scope-${e(s.slug)}">${e(directoryCopy[s.slug])}</p>
+            <span class="svc-dir-arrow" aria-hidden="true">↗</span>
           </div>
           <span class="svc-dir-art"><img src="/assets/img/services/${e(artFile(s.slug))}.webp" alt="${e(artAlt[s.slug])}" width="768" height="512" loading="lazy" decoding="async"></span>
         </a>`;

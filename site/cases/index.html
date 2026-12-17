@@ -24,7 +24,7 @@
 <meta name="theme-color" content="#000000">
 <link rel="preload" href="/assets/fonts/mozilla-text.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/inter-display-300.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/style.css?v=90bea7a0f7">
+<link rel="stylesheet" href="/assets/css/style.css?v=f43a1ba5da">
 <link rel="stylesheet" href="/assets/css/consent.css?v=9d0bb7ded0">
 <script>document.documentElement.classList.remove("no-js");document.documentElement.classList.add("js");setTimeout(function(){if(!window.__dvMainLoaded)document.documentElement.classList.add("reveal-fallback");},3000);</script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("consent","default",{ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",analytics_storage:"denied",functionality_storage:"denied",personalization_storage:"denied",security_storage:"granted",ads_data_redaction:true,url_passthrough:false});</script>
@@ -78,29 +78,93 @@
     <a href="/#contact" data-menu-link>Contact</a>
   </nav>
 </div>
-<main id="main" class="page-top">
+<main id="main" class="page-top work-page">
   <div class="container">
     <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><span aria-current="page">Work</span></li></ol></nav>
-    <h1 class="cases-title" data-reveal>Our Work<span class="dot">.</span></h1>
-    <p class="page-intro" data-reveal>Selected creative work and concept pieces. Client names, dates and outcomes are shown only where they have been approved for publication.</p>
-    <div class="case-list">
-      <a class="case-item" href="/cases/alongside/" data-reveal>
-        <div class="bar"><svg class="tech-lines sm" aria-hidden="true" focusable="false"><use href="#i-tech-sm"/></svg><h2>Alongside</h2><span class="label">Visual Identity</span></div>
-        <div class="img"><picture class="media-picture"><source type="image/webp" srcset="/assets/img/cases/alongside/cover.webp"><img src="/assets/img/cases/alongside/cover.jpeg" alt="Alongside" width="3200" height="1800" loading="lazy" decoding="async"></picture></div>
-      </a>
-      <a class="case-item" href="/cases/hypertech/" data-reveal>
-        <div class="bar"><svg class="tech-lines sm" aria-hidden="true" focusable="false"><use href="#i-tech-sm"/></svg><h2>Hypertech</h2><span class="label">Digital Marketing</span></div>
-        <div class="img"><picture class="media-picture"><source type="image/webp" srcset="/assets/img/cases/hypertech/cover.webp"><img src="/assets/img/cases/hypertech/cover.jpeg" alt="Hypertech" width="2688" height="1536" loading="lazy" decoding="async"></picture></div>
-      </a>
-      <a class="case-item" href="/cases/redefine-flow/" data-reveal>
-        <div class="bar"><svg class="tech-lines sm" aria-hidden="true" focusable="false"><use href="#i-tech-sm"/></svg><h2>Redefine Flow</h2><span class="label">Brand Strategy</span></div>
-        <div class="img"><picture class="media-picture"><source type="image/webp" srcset="/assets/img/cases/redefine-flow/cover.webp"><img src="/assets/img/cases/redefine-flow/cover.jpeg" alt="Redefine Flow" width="4032" height="2304" loading="lazy" decoding="async"></picture></div>
-      </a>
-      <a class="case-item" href="/cases/recap/" data-reveal>
-        <div class="bar"><svg class="tech-lines sm" aria-hidden="true" focusable="false"><use href="#i-tech-sm"/></svg><h2>Recap</h2><span class="label">Media Planning</span></div>
-        <div class="img"><picture class="media-picture"><source type="image/webp" srcset="/assets/img/cases/recap/cover.webp"><img src="/assets/img/cases/recap/cover.jpeg" alt="Recap" width="2688" height="1536" loading="lazy" decoding="async"></picture></div>
-      </a>
-    </div>
+    <header class="work-intro" data-reveal>
+      <h1 class="cases-title">Our Work<span class="dot">.</span></h1>
+      <p class="page-intro">A selection of creative work, brand identities and digital experiences.</p>
+    </header>
+    <section class="selected-work" aria-labelledby="selected-work-title">
+      <div class="selected-work-head" data-reveal>
+        <h2 id="selected-work-title">Selected Work<span class="dot">.</span></h2>
+        <span>02 Projects</span>
+      </div>
+      <div class="featured-grid">
+        <article class="featured-project" id="woah">
+          <a class="featured-card" href="https://www.mywoah.com/" target="_blank" rel="noopener noreferrer" aria-label="Visit Woah! website: Branding · FMCG (opens in a new tab)">
+            <figure class="featured-art-link">
+              <img src="/assets/img/portfolio/woah/desktop.webp" alt="Woah! website homepage shown on desktop" width="1440" height="900" loading="lazy" decoding="async">
+            </figure>
+            <div class="featured-meta">
+              <div class="featured-meta-row"><h3>Woah!</h3><span class="featured-ext" aria-hidden="true">↗</span></div>
+              <p>Branding · FMCG</p>
+            </div>
+          </a>
+        </article>
+        <article class="featured-project" id="dealdirect">
+          <a class="featured-card" href="https://dealdirect.in/" target="_blank" rel="noopener noreferrer" aria-label="Visit DealDirect website: Website · Real Estate (opens in a new tab)">
+            <figure class="featured-art-link">
+              <img src="/assets/img/portfolio/dealdirect/desktop.webp" alt="DealDirect website homepage shown on desktop" width="1440" height="900" loading="lazy" decoding="async">
+            </figure>
+            <div class="featured-meta">
+              <div class="featured-meta-row"><h3>DealDirect</h3><span class="featured-ext" aria-hidden="true">↗</span></div>
+              <p>Website · Real Estate</p>
+            </div>
+          </a>
+        </article>
+      </div>
+    </section>
+    <section class="explorations" aria-labelledby="explorations-title">
+      <div class="explorations-head" data-reveal>
+        <h2 id="explorations-title" class="h-xl">Creative Explorations<span class="dot">.</span></h2>
+        <p>A collection of creative concepts, visual experiments and design explorations.</p>
+      </div>
+      <div class="explore-slider" data-portfolio-carousel aria-roledescription="carousel" aria-label="Creative Explorations">
+        <div class="explore-stage">
+          <a class="explore-slide is-active" href="/cases/alongside/" data-explore-slide data-index="0" data-title="Alongside" data-category="Visual Identity" data-href="/cases/alongside/" aria-hidden="false" tabindex="0">
+            <picture class="media-picture"><source type="image/webp" srcset="/assets/img/cases/alongside/cover.webp"><img src="/assets/img/cases/alongside/cover.jpeg" alt="Alongside - Visual Identity project cover" width="3200" height="1800" class="explore-image" loading="lazy" decoding="async"></picture>
+            <span class="explore-slide-tag">Visual Identity</span>
+            <span class="explore-hover" aria-hidden="true">Explore project <span>↗</span></span>
+          </a>
+          <a class="explore-slide" href="/cases/hypertech/" data-explore-slide data-index="1" data-title="Hypertech" data-category="Digital Marketing" data-href="/cases/hypertech/" aria-hidden="true" tabindex="-1">
+            <picture class="media-picture"><source type="image/webp" srcset="/assets/img/cases/hypertech/cover.webp"><img src="/assets/img/cases/hypertech/cover.jpeg" alt="Hypertech - Digital Marketing project cover" width="2688" height="1536" class="explore-image" loading="lazy" decoding="async"></picture>
+            <span class="explore-slide-tag">Digital Marketing</span>
+            <span class="explore-hover" aria-hidden="true">Explore project <span>↗</span></span>
+          </a>
+          <a class="explore-slide" href="/cases/redefine-flow/" data-explore-slide data-index="2" data-title="Redefine Flow" data-category="Brand Strategy" data-href="/cases/redefine-flow/" aria-hidden="true" tabindex="-1">
+            <picture class="media-picture"><source type="image/webp" srcset="/assets/img/cases/redefine-flow/cover.webp"><img src="/assets/img/cases/redefine-flow/cover.jpeg" alt="Redefine Flow - Brand Strategy project cover" width="4032" height="2304" class="explore-image" loading="lazy" decoding="async"></picture>
+            <span class="explore-slide-tag">Brand Strategy</span>
+            <span class="explore-hover" aria-hidden="true">Explore project <span>↗</span></span>
+          </a>
+          <a class="explore-slide" href="/cases/recap/" data-explore-slide data-index="3" data-title="Recap" data-category="Media Planning" data-href="/cases/recap/" aria-hidden="true" tabindex="-1">
+            <picture class="media-picture"><source type="image/webp" srcset="/assets/img/cases/recap/cover.webp"><img src="/assets/img/cases/recap/cover.jpeg" alt="Recap - Media Planning project cover" width="2688" height="1536" class="explore-image" loading="lazy" decoding="async"></picture>
+            <span class="explore-slide-tag">Media Planning</span>
+            <span class="explore-hover" aria-hidden="true">Explore project <span>↗</span></span>
+          </a>
+        </div>
+        <div class="explore-panel">
+          <div class="explore-meta" aria-live="polite">
+            <span class="explore-count" data-explore-count>01 / 04</span>
+            <h3 class="explore-title" data-explore-title>Alongside</h3>
+            <p class="explore-category" data-explore-category>Visual Identity</p>
+            <a class="explore-link" data-explore-link href="/cases/alongside/">Explore project <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="explore-controls">
+            <button type="button" class="explore-arrow" data-explore-prev aria-label="Previous project">←</button>
+            <div class="explore-dots" role="group" aria-label="Choose project">
+              <button type="button" class="explore-dot is-active" data-explore-dot="0" aria-label="Show Alongside" aria-pressed="true"></button><button type="button" class="explore-dot" data-explore-dot="1" aria-label="Show Hypertech" aria-pressed="false"></button><button type="button" class="explore-dot" data-explore-dot="2" aria-label="Show Redefine Flow" aria-pressed="false"></button><button type="button" class="explore-dot" data-explore-dot="3" aria-label="Show Recap" aria-pressed="false"></button>
+            </div>
+            <button type="button" class="explore-arrow" data-explore-next aria-label="Next project">→</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="work-cta" data-reveal>
+      <h2 class="h-xl">Let’s create what’s next<span class="dot">.</span></h2>
+      <p>Have a project in mind? Let’s talk about how we can bring it to life.</p>
+      <a class="btn" href="/#contact" data-track="cta" data-action="enquiry" data-placement="content"><svg class="tl a" aria-hidden="true" focusable="false"><use href="#i-tech-sm"/></svg><svg class="tl b" aria-hidden="true" focusable="false"><use href="#i-tech-sm"/></svg>Start a project</a>
+    </section>
   </div>
 </main>
 <footer class="site-footer">
@@ -187,7 +251,7 @@
   </div>
 </div>
 <script src="/assets/js/consent-core.js?v=0bb7bec2b1"></script>
-<script type="module" src="/assets/js/main.js?v=71140127cd"></script>
+<script type="module" src="/assets/js/main.js?v=2d5066b3d9"></script>
 <script src="/assets/js/panda-guide.js?v=4c3e19ba0e" defer></script>
 </body>
 </html>

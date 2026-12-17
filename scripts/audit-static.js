@@ -23,7 +23,7 @@ function walk(dir) {
 }
 const decode = (s) => s.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 const stripQuery = (s) => s.split("?")[0].split("#")[0];
-const htmlFiles = walk(OUT).filter((f) => f.endsWith(".html"));
+const htmlFiles = walk(OUT).filter((f) => f.endsWith(".html") && !/^google[a-z0-9]+\.html$/.test(path.basename(f)));
 const textFiles = walk(OUT).filter((f) => /\.(html|css|js|php|xml|txt|htaccess)$/.test(f) || f.endsWith(".htaccess"));
 
 const toFile = (urlPath) => {

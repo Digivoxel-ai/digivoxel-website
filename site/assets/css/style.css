@@ -1088,9 +1088,9 @@ html.menu-open, html.menu-open body { overflow: hidden; }
 .hero-links a::after { content: none; }
 .hero-links a:hover, .hero-links a:focus-visible { transform: translateX(-4px); opacity: .82; }
 
-/* Bottom wordmark - DIGIVOXEL centered proportionally */
-.hero-bottom { margin-top: auto; padding: clamp(24px, 4.5vh, 48px) 0 clamp(40px, 7vh, 84px); }
-.hero-wordmark { width: min(86%, 1040px); max-width: 100%; margin: 0 auto; }
+/* Bottom wordmark - left flush with BOOK A DISCOVERY CALL, right aligned to nav left edge */
+.hero-bottom { margin-top: auto; padding: clamp(16px, 2.8vh, 28px) 0 clamp(38px, 6vh, 64px); }
+.hero-wordmark { width: calc(100% - clamp(110px, 9.5vw, 145px)); max-width: 100%; margin: 0; }
 .hero-wordmark picture, .hero-wordmark img { display: block; width: 100%; height: auto; }
 .hero-wordmark img { filter: brightness(0) invert(1) drop-shadow(0 4px 16px rgba(0, 0, 0, 0.35)); }
 
@@ -1120,7 +1120,7 @@ html.menu-open, html.menu-open body { overflow: hidden; }
 }
 @media (min-width: 810px) and (max-width: 1199.98px) {
   .hero-bottom { padding-bottom: clamp(34px, 6vh, 64px); }
-  .hero-wordmark { width: min(90%, 720px); margin: 0 auto; }
+  .hero-wordmark { width: 100%; margin: 0; }
 }
 @media (max-width: 809.98px) {
   .hero .container { padding: 92px 20px 0; }
@@ -1129,8 +1129,8 @@ html.menu-open, html.menu-open body { overflow: hidden; }
   .hero-display { font-size: clamp(34px, 10.5vw, 46px); }
   .hero-support { max-width: 330px; font-size: 14px; }
   .hero-cta-surface { min-height: 48px; padding: 0 20px; font-size: 14px; }
-  .hero-bottom { padding-top: 34px; padding-bottom: calc(clamp(20px, 4vh, 36px) + env(safe-area-inset-bottom)); }
-  .hero-wordmark { width: min(92%, 520px); margin: 0 auto; }
+  .hero-bottom { padding-top: 26px; padding-bottom: calc(clamp(20px, 4vh, 36px) + env(safe-area-inset-bottom)); }
+  .hero-wordmark { width: 100%; margin: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .js .hero-line > span, .js .hero-support, .js .hero-cta, .js .hero-wordmark { animation: none; }
@@ -1453,7 +1453,7 @@ a.svc-example-label:hover { text-decoration: underline; text-underline-offset: 3
   .hero-display { font-size: clamp(52px, 6.6vw, 78px); }
   .hero-support { max-width: 460px; font-size: clamp(16px, 1.55vw, 18px); }
   .hero-cta-surface { min-height: 48px; padding: 0 26px; font-size: 15px; }
-  .hero-wordmark { width: min(84%, 1040px); margin: 0 auto; }
+  .hero-wordmark { width: 100%; margin: 0; }
 }
 
 @media (min-width: 641px) and (max-width: 809.98px) {

@@ -20,6 +20,7 @@ const argValue = (name) => {
 };
 
 const { validateBusiness, validateIntegrations, resolveMeasurement, publicBusiness } = require("../src/lib/integrations");
+const { buildKnowledgeIndex } = require("./build-kb");
 const { createLayout } = require("../src/components/layout");
 const { tech, techSm, vlines, smallHeading, splitLines } = require("../src/components/decor");
 
@@ -68,8 +69,15 @@ function build({ release = RELEASE, configDir = path.join(ROOT, "src", "config")
     copy(file, path.join(OUT, "assets", "js", path.relative(clientDir, file)));
   }
   copy(path.join(ROOT, "src", "client", "consent.css"), path.join(OUT, "assets", "css", "consent.css"));
+  copy(path.join(ROOT, "src", "client", "ai-assistant.css"), path.join(OUT, "assets", "css", "ai-assistant.css"));
+  if (fs.existsSync(path.join(ROOT, "src", "client", "ai-assistant-logo.png"))) {
+    copy(path.join(ROOT, "src", "client", "ai-assistant-logo.png"), path.join(OUT, "assets", "img", "brand", "ai-assistant-logo.png"));
+  }
   copy(path.join(ROOT, "src", "styles", "style.css"), path.join(OUT, "assets", "css", "style.css"));
   copy(path.join(ROOT, "src", "server", "contact.php"), path.join(OUT, "contact.php"));
+  if (fs.existsSync(path.join(ROOT, "src", "server", "chat-log.php"))) {
+    copy(path.join(ROOT, "src", "server", "chat-log.php"), path.join(OUT, "chat-log.php"));
+  }
   if (fs.existsSync(path.join(ROOT, "src", "server", ".htaccess"))) {
     copy(path.join(ROOT, "src", "server", ".htaccess"), path.join(OUT, ".htaccess"));
   }
@@ -84,6 +92,11 @@ function build({ release = RELEASE, configDir = path.join(ROOT, "src", "config")
   const services = require("../src/content/services");
   const cases = readJson(path.join(ROOT, "src", "content", "cases.json"));
   const sameAs = [...Object.values(integrations.socials).filter(Boolean), integrations.businessProfileUrl].filter(Boolean);
+
+  const kbIndex = buildKnowledgeIndex({ rootDir: ROOT, business, services, cases });
+  const kbOut = path.join(OUT, "assets", "data", "knowledge-index.json");
+  ensureDir(path.dirname(kbOut));
+  fs.writeFileSync(kbOut, JSON.stringify(kbIndex), "utf8");
 
   const layout = createLayout({ business, integrations, measurement, services, asset });
   const abs = (p) => new URL(p, `${business.canonicalOrigin}/`).href;

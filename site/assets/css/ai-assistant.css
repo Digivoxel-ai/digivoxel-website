@@ -1,0 +1,445 @@
+/* DIGIVOXEL Interactive AI Assistant UI */
+.dv-ai-launcher-wrap {
+  position: fixed;
+  right: 22px;
+  bottom: 108px;
+  z-index: 100090;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.dv-ai-launcher-wrap.is-hidden { display: none; }
+
+.dv-ai-tooltip {
+  position: relative;
+  max-width: 240px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(245, 158, 11, 0.42);
+  background: rgba(14, 14, 18, 0.94);
+  backdrop-filter: blur(12px);
+  color: #f9fafb;
+  font-family: var(--f-body, system-ui, sans-serif);
+  font-size: 12.5px;
+  line-height: 1.38;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), 0 0 16px rgba(245, 158, 11, 0.14);
+  opacity: 0;
+  transform: translateX(8px);
+  pointer-events: none;
+  cursor: pointer;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.dv-ai-tooltip::after {
+  content: "";
+  position: absolute;
+  right: -6px;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  background: rgba(14, 14, 18, 0.94);
+  border-right: 1px solid rgba(245, 158, 11, 0.42);
+  border-top: 1px solid rgba(245, 158, 11, 0.42);
+  transform: translateY(-50%) rotate(45deg);
+}
+.dv-ai-tooltip.is-visible,
+.dv-ai-launcher-wrap:hover .dv-ai-tooltip {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+
+.dv-ai-launcher {
+  width: 68px;
+  height: 68px;
+  padding: 3px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(245, 158, 11, 0.8);
+  background: radial-gradient(circle at 35% 30%, #fffdf5 0%, #fef3c7 65%, #fde68a 100%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48), 0 0 18px rgba(245, 158, 11, 0.28);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.dv-ai-launcher:hover,
+.dv-ai-launcher:focus-visible {
+  transform: translateY(-3px) scale(1.04);
+  border-color: #fbbf24;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.56), 0 0 28px rgba(251, 191, 36, 0.52);
+  outline: none;
+}
+.dv-ai-launcher .dv-ai-avatar {
+  width: 100%;
+  height: 100%;
+  animation: dv-ai-float 3.4s ease-in-out infinite;
+}
+.dv-ai-launcher:hover .dv-ai-avatar {
+  animation-play-state: paused;
+}
+@keyframes dv-ai-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+.dv-ai-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  flex-shrink: 0;
+}
+
+.dv-ai-panel {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 100100;
+  width: min(410px, calc(100vw - 24px));
+  height: min(600px, calc(100vh - 36px));
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(10, 10, 13, 0.96);
+  backdrop-filter: blur(18px);
+  color: #f4f4f6;
+  font-family: var(--f-body, system-ui, sans-serif);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78), 0 0 32px rgba(251, 73, 48, 0.14);
+  overflow: hidden;
+  transform: translateY(14px) scale(0.97);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+.dv-ai-panel.is-open {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+  pointer-events: auto;
+}
+.dv-ai-panel.is-minimized {
+  height: auto;
+}
+.dv-ai-panel.is-minimized .dv-ai-tour,
+.dv-ai-panel.is-minimized .dv-ai-messages,
+.dv-ai-panel.is-minimized .dv-ai-chips,
+.dv-ai-panel.is-minimized .dv-ai-inputbar {
+  display: none;
+}
+.dv-ai-panel.is-maximized {
+  width: min(640px, calc(100vw - 32px));
+  height: min(760px, calc(100vh - 36px));
+}
+
+.dv-ai-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(90deg, rgba(251, 73, 48, 0.14), rgba(14, 14, 18, 0.95));
+}
+.dv-ai-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.dv-ai-title strong {
+  display: block;
+  font-family: var(--f-head, system-ui, sans-serif);
+  font-size: 14px;
+  color: #ffffff;
+}
+.dv-ai-title span {
+  display: block;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.62);
+}
+.dv-ai-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.dv-ai-iconbtn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: #e4e4ea;
+  font-size: 13px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: border-color 0.2s, background 0.2s;
+}
+.dv-ai-iconbtn:hover,
+.dv-ai-iconbtn.is-active {
+  border-color: #fb4930;
+  background: rgba(251, 73, 48, 0.18);
+  color: #ffffff;
+}
+
+.dv-ai-tour {
+  display: none;
+  padding: 10px 14px;
+  background: rgba(251, 73, 48, 0.1);
+  border-bottom: 1px solid rgba(251, 73, 48, 0.28);
+  font-size: 12px;
+}
+.dv-ai-tour.is-active { display: block; }
+.dv-ai-tour-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: #ffffff;
+}
+.dv-ai-tour-btns {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.dv-ai-tour-btns button {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: #141418;
+  color: #ffffff;
+  font-size: 11px;
+  cursor: pointer;
+}
+.dv-ai-tour-btns button.primary {
+  background: #fb4930;
+  border-color: #fb4930;
+  font-weight: 700;
+}
+
+.dv-ai-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.dv-msg {
+  max-width: 88%;
+  padding: 11px 14px;
+  border-radius: 14px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+.dv-msg.bot {
+  align-self: flex-start;
+  background: #16161c;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #ececf1;
+}
+.dv-msg.user {
+  align-self: flex-end;
+  background: #fb4930;
+  color: #ffffff;
+}
+.dv-msg-nav {
+  margin-top: 8px;
+  display: inline-block;
+  font-size: 11.5px;
+  color: #fb4930;
+  text-decoration: underline;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+}
+.dv-typing {
+  align-self: flex-start;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #16161c;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.dv-ai-lead {
+  background: #121217;
+  border: 1px solid rgba(251, 73, 48, 0.42);
+  border-radius: 12px;
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+}
+.dv-ai-lead input,
+.dv-ai-lead select,
+.dv-ai-lead textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #09090c;
+  color: #ffffff;
+  font-size: 12.5px;
+}
+.dv-ai-lead button {
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: none;
+  background: #fb4930;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.dv-ai-chips {
+  display: flex;
+  gap: 6px;
+  padding: 8px 12px;
+  overflow-x: auto;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  scrollbar-width: none;
+}
+.dv-ai-chips::-webkit-scrollbar { display: none; }
+.dv-ai-chip {
+  flex: 0 0 auto;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 73, 48, 0.38);
+  background: rgba(251, 73, 48, 0.08);
+  color: #ffffff;
+  font-size: 11.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.dv-ai-chip:hover {
+  background: rgba(251, 73, 48, 0.24);
+  border-color: #fb4930;
+}
+
+.dv-ai-inputbar {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  background: #0b0b0e;
+}
+.dv-ai-inputbar input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: #14141a;
+  color: #ffffff;
+  font-size: 13px;
+  outline: none;
+}
+.dv-ai-inputbar input:focus {
+  border-color: #fb4930;
+}
+.dv-ai-send {
+  padding: 0 16px;
+  border-radius: 999px;
+  border: none;
+  background: #fb4930;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+/* Controlled Section Spotlight Highlight */
+.dv-spotlight-active {
+  position: relative;
+  outline: 2px solid rgba(251, 73, 48, 0.85) !important;
+  outline-offset: 6px;
+  box-shadow: 0 0 36px rgba(251, 73, 48, 0.28) !important;
+  transition: outline 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Hands-free "Hey Panda" Wake Button */
+.dv-wake-btn {
+  position: fixed;
+  left: 166px;
+  bottom: 16px;
+  z-index: 99999;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(15, 23, 42, 0.88);
+  color: #f8fafc;
+  font: 600 11.5px/1 system-ui, -apple-system, sans-serif;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+}
+.dv-wake-btn:hover {
+  transform: translateY(-1px);
+  border-color: #fb4930;
+}
+.dv-wake-btn.is-listening {
+  border-color: #fb4930;
+  background: rgba(251, 73, 48, 0.22);
+  box-shadow: 0 0 18px rgba(251, 73, 48, 0.45);
+}
+.dv-wake-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.4);
+}
+.dv-wake-btn.is-listening .dv-wake-dot {
+  background: #fb4930;
+  box-shadow: 0 0 8px #fb4930;
+}
+#dv-ask-pill {
+  border-color: rgba(251, 73, 48, 0.72);
+  background: rgba(251, 73, 48, 0.16);
+  box-shadow: 0 6px 20px rgba(251, 73, 48, 0.25);
+}
+
+@media (max-width: 600px) {
+  .dv-wake-btn {
+    left: 16px;
+    bottom: 54px;
+    font-size: 11px;
+    padding: 6px 11px;
+  }
+  #dv-ask-pill {
+    left: 160px !important;
+    bottom: 54px !important;
+  }
+  .dv-ai-panel {
+    right: 10px;
+    left: 10px;
+    bottom: 10px;
+    width: auto;
+    height: min(78vh, 560px);
+  }
+  .dv-ai-launcher-wrap {
+    right: 14px;
+    bottom: 84px;
+  }
+  .dv-ai-launcher {
+    width: 58px;
+    height: 58px;
+  }
+  .dv-ai-tooltip {
+    max-width: 195px;
+    font-size: 11.5px;
+    padding: 8px 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dv-ai-launcher, .dv-ai-launcher .dv-ai-avatar, .dv-ai-tooltip, .dv-ai-panel, .dv-spotlight-active {
+    animation: none !important;
+    transition: none !important;
+  }
+}

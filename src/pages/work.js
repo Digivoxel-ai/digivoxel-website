@@ -4,6 +4,7 @@
 const { escapeHtml: e } = require("../lib/html");
 const { techSm } = require("../components/decor");
 const { img } = require("../lib/media");
+const portfolio = require("../content/portfolio");
 
 function breadcrumb(items) {
   return `<nav class="breadcrumb" aria-label="Breadcrumb"><ol>${items
@@ -31,17 +32,67 @@ module.exports = function work(ctx) {
 <body>
 ${layout.sprite}
 ${layout.header({ current: "/cases/" })}
-<main id="main" class="page-top">
+<main id="main" class="page-top work-page">
   <div class="container">
     ${breadcrumb([["Home", "/"], ["Work", "/cases/"]])}
-    <h1 class="cases-title" data-reveal>Our Work<span class="dot">.</span></h1>
-    <p class="page-intro" data-reveal>Selected creative work and concept pieces. Client names, dates and outcomes are shown only where they have been approved for publication.</p>
-    <div class="case-list">
-      ${cases.map((c) => `<a class="case-item" href="/cases/${e(c.slug)}/" data-reveal>
-        <div class="bar">${techSm()}<h2>${e(c.name)}</h2><span class="label">${e(c.type)}</span></div>
-        <div class="img">${img({ src: `/assets/img/cases/${c.slug}/${c.cover}`, alt: c.name })}</div>
-      </a>`).join("\n      ")}
-    </div>
+    <header class="work-intro" data-reveal>
+      <h1 class="cases-title">Our Work<span class="dot">.</span></h1>
+      <p class="page-intro">A selection of creative work, brand identities and digital experiences.</p>
+    </header>
+    ${portfolio.featured.filter((p) => p.slides.length).length ? `<section class="selected-work" aria-labelledby="selected-work-title">
+      <div class="selected-work-head" data-reveal>
+        <h2 id="selected-work-title">Selected Work<span class="dot">.</span></h2>
+        <span>${String(portfolio.featured.filter((p) => p.slides.length).length).padStart(2, "0")} Projects</span>
+      </div>
+      <div class="featured-grid">
+        ${portfolio.featured.filter((p) => p.slides.length).map((p) => `<article class="featured-project" id="${e(p.slug)}">
+          <a class="featured-card" href="${e(p.liveWebsite)}" target="_blank" rel="noopener noreferrer" aria-label="Visit ${e(p.title)} website: ${e(p.meta || p.category)} (opens in a new tab)">
+            <figure class="featured-art-link">
+              <img src="${e(p.slides[0].image)}" alt="${e(p.slides[0].alt)}" width="${p.slides[0].width}" height="${p.slides[0].height}" loading="lazy" decoding="async">
+            </figure>
+            <div class="featured-meta">
+              <div class="featured-meta-row"><h3>${e(p.title)}</h3><span class="featured-ext" aria-hidden="true">↗</span></div>
+              <p>${e(p.meta || p.category)}</p>
+            </div>
+          </a>
+        </article>`).join("\n        ")}
+      </div>
+    </section>` : ""}
+    <section class="explorations" aria-labelledby="explorations-title">
+      <div class="explorations-head" data-reveal>
+        <h2 id="explorations-title" class="h-xl">Creative Explorations<span class="dot">.</span></h2>
+        <p>A collection of creative concepts, visual experiments and design explorations.</p>
+      </div>
+      ${portfolio.explorations.length ? `<div class="explore-slider" data-portfolio-carousel aria-roledescription="carousel" aria-label="Creative Explorations">
+        <div class="explore-stage">
+          ${portfolio.explorations.map((p, i) => `<a class="explore-slide${i === 0 ? " is-active" : ""}" href="${e(p.href)}" data-explore-slide data-index="${i}" data-title="${e(p.title)}" data-category="${e(p.category)}" data-href="${e(p.href)}" aria-hidden="${i === 0 ? "false" : "true"}" tabindex="${i === 0 ? 0 : -1}">
+            ${img({ src: p.image, alt: p.alt, className: "explore-image" })}
+            <span class="explore-slide-tag">${e(p.category)}</span>
+            <span class="explore-hover" aria-hidden="true">Explore project <span>↗</span></span>
+          </a>`).join("\n          ")}
+        </div>
+        <div class="explore-panel">
+          <div class="explore-meta" aria-live="polite">
+            <span class="explore-count" data-explore-count>01 / ${String(portfolio.explorations.length).padStart(2, "0")}</span>
+            <h3 class="explore-title" data-explore-title>${e(portfolio.explorations[0].title)}</h3>
+            <p class="explore-category" data-explore-category>${e(portfolio.explorations[0].category)}</p>
+            <a class="explore-link" data-explore-link href="${e(portfolio.explorations[0].href)}">Explore project <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="explore-controls">
+            <button type="button" class="explore-arrow" data-explore-prev aria-label="Previous project">←</button>
+            <div class="explore-dots" role="group" aria-label="Choose project">
+              ${portfolio.explorations.map((p, i) => `<button type="button" class="explore-dot${i === 0 ? " is-active" : ""}" data-explore-dot="${i}" aria-label="Show ${e(p.title)}" aria-pressed="${i === 0}"></button>`).join("")}
+            </div>
+            <button type="button" class="explore-arrow" data-explore-next aria-label="Next project">→</button>
+          </div>
+        </div>
+      </div>` : ""}
+    </section>
+    <section class="work-cta" data-reveal>
+      <h2 class="h-xl">Let’s create what’s next<span class="dot">.</span></h2>
+      <p>Have a project in mind? Let’s talk about how we can bring it to life.</p>
+      <a class="btn" href="/#contact" data-track="cta" data-action="enquiry" data-placement="content">${techSm("tl a")}${techSm("tl b")}Start a project</a>
+    </section>
   </div>
 </main>
 ${layout.footer()}

@@ -24,7 +24,7 @@
 <meta name="theme-color" content="#000000">
 <link rel="preload" href="/assets/fonts/mozilla-text.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/inter-display-300.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/style.css?v=fd8538b49a">
+<link rel="stylesheet" href="/assets/css/style.css?v=ace203ed52">
 <link rel="stylesheet" href="/assets/css/consent.css?v=9d0bb7ded0">
 <link rel="stylesheet" href="/assets/css/ai-assistant.css?v=e433354b70">
 <script>document.documentElement.classList.remove("no-js");document.documentElement.classList.add("js");setTimeout(function(){if(!window.__dvMainLoaded)document.documentElement.classList.add("reveal-fallback");},3000);</script>
@@ -377,50 +377,47 @@
     </div>
     <form class="contact-form two-col" data-contact-form action="/contact.php" method="post">
       <div class="contact-grid">
-        <div>
-        <div class="field" data-reveal>
+        <div class="field field--name" data-reveal>
           <label for="f-name">Name <span class="req" aria-hidden="true">*</span></label>
           <input id="f-name" name="name" type="text" required autocomplete="name" placeholder="Your name" maxlength="100" aria-describedby="err-name">
           <p class="field-error" id="err-name" data-error-for="name"></p>
         </div>
-        <div class="field" data-reveal>
+        <div class="field field--email" data-reveal>
           <label for="f-email">Email <span class="req" aria-hidden="true">*</span></label>
           <input id="f-email" name="email" type="email" required autocomplete="email" placeholder="you@company.com" maxlength="254" aria-describedby="err-email">
           <p class="field-error" id="err-email" data-error-for="email"></p>
         </div>
-        <div class="field" data-reveal>
+        <div class="field field--phone" data-reveal>
           <label for="f-phone">Phone <span class="opt">(optional)</span></label>
           <input id="f-phone" name="phone" type="tel" autocomplete="tel" placeholder="+91 ..." maxlength="30" aria-describedby="err-phone">
           <p class="field-error" id="err-phone" data-error-for="phone"></p>
         </div>
-        <div class="field" data-reveal>
+        <div class="field field--website" data-reveal>
           <label for="f-link">Website or social link <span class="opt">(optional)</span></label>
           <input id="f-link" name="link" type="url" autocomplete="url" placeholder="https://" maxlength="300" aria-describedby="err-link">
           <p class="field-error" id="err-link" data-error-for="link"></p>
         </div>
-          <div class="field" data-reveal>
-            <label for="f-service">Service <span class="opt">(optional)</span></label>
-            <select id="f-service" name="service" aria-describedby="err-service">
-              <option value="">What can we help with?</option>
-              <option value="branding">Branding</option><option value="brand-strategy">Brand Strategy</option><option value="visual-identity">Visual Identity</option><option value="digital-marketing">Digital Marketing</option><option value="performance-marketing">Performance Marketing</option><option value="social-media-marketing">Social Media Marketing</option><option value="seo">SEO &amp; Growth</option><option value="media-planning">Media Planning</option>
-            </select>
-            <p class="field-error" id="err-service" data-error-for="service"></p>
-          </div>
+        <div class="field field--service" data-reveal>
+          <label for="f-service">Service <span class="opt">(optional)</span></label>
+          <select id="f-service" name="service" aria-describedby="err-service">
+            <option value="">What can we help with?</option>
+            <option value="branding">Branding</option><option value="brand-strategy">Brand Strategy</option><option value="visual-identity">Visual Identity</option><option value="digital-marketing">Digital Marketing</option><option value="performance-marketing">Performance Marketing</option><option value="social-media-marketing">Social Media Marketing</option><option value="seo">SEO &amp; Growth</option><option value="media-planning">Media Planning</option>
+          </select>
+          <p class="field-error" id="err-service" data-error-for="service"></p>
         </div>
-        <div class="col-msg">
-          <div class="field" data-reveal>
-            <label for="f-msg">Message <span class="req" aria-hidden="true">*</span></label>
-            <textarea id="f-msg" name="message" placeholder="Tell us about your project" required maxlength="4000" aria-describedby="err-message"></textarea>
-            <p class="field-error" id="err-message" data-error-for="message"></p>
-          </div>
+        <div class="field field--message" data-reveal>
+          <label for="f-msg">Message <span class="req" aria-hidden="true">*</span></label>
+          <textarea id="f-msg" name="message" placeholder="Tell us about your project" required maxlength="4000" aria-describedby="err-message"></textarea>
+          <p class="field-error" id="err-message" data-error-for="message"></p>
         </div>
       </div>
       <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <input type="hidden" name="idempotency_key" value="" data-idempotency>
       <div class="contact-actions">
-        <div data-reveal>
+        <div class="contact-submit" data-reveal>
           <button class="btn" type="submit">Contact now</button>
           <p class="status" data-form-status role="status" aria-live="polite"></p>
-          <p class="form-privacy">Your details are used only to respond to this enquiry. See our <a href="/privacy/">Privacy Policy</a>. Sending the form is not marketing consent.</p>
+          <p class="form-privacy">Your details are used only to respond to this enquiry. See our <a href="/privacy/">Privacy Policy</a>.</p>
         </div>
         <div class="email-block" data-reveal>
           <h3>Prefer email or a call?</h3>
@@ -517,7 +514,7 @@
   </div>
 </div>
 <script src="/assets/js/consent-core.js?v=0bb7bec2b1"></script>
-<script type="module" src="/assets/js/main.js?v=71140127cd"></script>
+<script type="module" src="/assets/js/main.js?v=2d5066b3d9"></script>
 <script src="/assets/js/panda-guide.js?v=3f4a4c0a7a" defer></script>
 <script src="/assets/js/ai-assistant.js?v=1f381f8155" defer></script>
 </body>

@@ -6,6 +6,7 @@
   "scripts": {
     "build": "node scripts/build.js",
     "dev": "node scripts/serve.js",
+    "dev:php": "node scripts/dev-php.js",
     "audit": "node scripts/audit-static.js",
     "test": "node scripts/test-integrations.js && node scripts/test-static.js",
     "test:integrations": "node scripts/test-integrations.js",

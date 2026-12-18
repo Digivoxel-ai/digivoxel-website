@@ -29,6 +29,11 @@ http.createServer((req, res) => {
   const urlPath = u.pathname;
   let file = resolve(urlPath), status = 200;
   if (!file) { file = path.join(ROOT, "404.html"); status = 404; }
+  // This static server cannot execute PHP: never expose its source.
+  if (path.extname(file).toLowerCase() === ".php") {
+    res.writeHead(503, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" });
+    return res.end("PHP is not executed by the static preview server. Use the PHP-capable local server workflow documented in docs/LOCAL_DEVELOPMENT.md.");
+  }
   if (!fs.existsSync(file)) { res.writeHead(404); return res.end("Not found"); }
   const type = TYPES[path.extname(file).toLowerCase()] || "application/octet-stream";
   const stat = fs.statSync(file);

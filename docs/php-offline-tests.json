@@ -1,11 +1,73 @@
 {
-  "date": "2026-12-14T11:21:02.242Z",
+  "date": "2026-12-17T06:48:35.990Z",
   "command": "node scripts/test-php.js",
-  "status": "blocked",
-  "reason": "PHP CLI is not installed in this environment; the endpoint could not be executed.",
-  "reproduce": "Install PHP 8+ and run: php -l src/server/contact.php && node scripts/test-php.js",
-  "passed": 0,
-  "failed": 0,
-  "blocked": 1,
-  "results": []
+  "php": "PHP 8.3.37 (cli) (built: Nov 18 2026 00:57:04) (ZTS Visual C++ 2019 x64)",
+  "platform": "win32",
+  "status": "fail",
+  "passed": 9,
+  "failed": 1,
+  "blocked": 2,
+  "note": "mail() accepted is not inbox delivery. No real email is sent.",
+  "results": [
+    {
+      "name": "PHP syntax check (php -l)",
+      "status": "pass",
+      "detail": "No syntax errors detected in C:\\Users\\Mengarthi Udaycharan\\Downloads\\digivoxel-website\\digivoxel-release\\src\\server\\contact.php"
+    },
+    {
+      "name": "GET is rejected with 405",
+      "status": "pass",
+      "detail": "HTTP 405"
+    },
+    {
+      "name": "wrong content type is rejected with 415",
+      "status": "pass",
+      "detail": "HTTP 415"
+    },
+    {
+      "name": "cross-origin POST is rejected with 403",
+      "status": "pass",
+      "detail": "HTTP 403"
+    },
+    {
+      "name": "honeypot returns neutral success without lead_id",
+      "status": "pass",
+      "detail": "ignored=true, no lead_id"
+    },
+    {
+      "name": "array injection is rejected",
+      "status": "pass",
+      "detail": "HTTP 422"
+    },
+    {
+      "name": "invalid email is rejected",
+      "status": "pass",
+      "detail": "HTTP 422"
+    },
+    {
+      "name": "header injection is rejected",
+      "status": "pass",
+      "detail": "HTTP 422"
+    },
+    {
+      "name": "invalid service slug is rejected",
+      "status": "pass",
+      "detail": "HTTP 422"
+    },
+    {
+      "name": "oversized body is rejected",
+      "status": "fail",
+      "detail": "expected 413, got 200"
+    },
+    {
+      "name": "accepted enquiry returns lead_id",
+      "status": "blocked",
+      "detail": "Windows mail() cannot be stubbed with sendmail_path; run on Linux/WSL or a configured test SMTP."
+    },
+    {
+      "name": "rate limit returns 429",
+      "status": "blocked",
+      "detail": "Depends on the accepted-enquiry path."
+    }
+  ]
 }

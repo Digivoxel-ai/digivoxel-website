@@ -1,11 +1,11 @@
 {
-  "date": "2026-12-15T11:39:11.102Z",
+  "date": "2026-12-17T10:28:42.271Z",
   "command": "node scripts/browser-test.js",
   "chrome": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
-  "base": "http://localhost:3000",
+  "base": "http://127.0.0.1:3000",
   "total": 63,
-  "passed": 63,
-  "failed": 0,
+  "passed": 59,
+  "failed": 4,
   "results": [
     {
       "name": "home 320x568: no overflow, no console errors, no broken assets, no external requests",
@@ -79,13 +79,13 @@
     },
     {
       "name": "hero 1440: typography, left-aligned 74% white wordmark, no overlaps, single CTA",
-      "status": "pass",
-      "detail": "ratio 0.740, left-aligned ±0.0px, bottom 7.0%, pure white, font \"Mozilla Text\""
+      "status": "fail",
+      "detail": "wordmark ratio 0.860 not ~0.74 of the content width"
     },
     {
       "name": "hero 375: deliberate mobile layout, desktop nav hidden, header available",
-      "status": "pass",
-      "detail": "headline 40.5px, wordmark 78.6% left-aligned, hero 667px, nav hidden"
+      "status": "fail",
+      "detail": "mobile wordmark not left-aligned (13.4px)"
     },
     {
       "name": "CTA is restrained: no magnetic movement, arrow eases on hover, focus ring visible",
@@ -99,8 +99,8 @@
     },
     {
       "name": "header: hidden over the desktop hero, fixed and visible after it, no scroll-direction hiding",
-      "status": "pass",
-      "detail": "hero boundary, both scroll directions, anchor load and mobile verified (76px header)"
+      "status": "fail",
+      "detail": "header hid on scroll down"
     },
     {
       "name": "header: transparent, standalone DIGIVOXEL mark, adaptive light/dark theme, single top-left stroke",
@@ -135,12 +135,12 @@
     {
       "name": "videos: compact section, original heading role, media in view",
       "status": "pass",
-      "detail": "height 702px, media 203..691, 8 previews"
+      "detail": "height 702px, media 197..685, 8 previews"
     },
     {
       "name": "our clients keeps the original tunnel, heading and stat-card treatment",
       "status": "pass",
-      "detail": "\"Our Clients.\" 230.4px, 4 stats, transparent cards, 20 tunnel images"
+      "detail": "\"Our Clients.\" 230.4px, 4 stats, transparent cards, 22 tunnel images"
     },
     {
       "name": "services: original cylinder, Request Pricing cursor",
@@ -319,8 +319,8 @@
     },
     {
       "name": "flipbook is keyboard operable",
-      "status": "pass",
-      "detail": "arrow key turns a page"
+      "status": "fail",
+      "detail": "arrow key did not turn a page"
     }
   ]
 }

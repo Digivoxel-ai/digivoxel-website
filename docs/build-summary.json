@@ -1,17 +1,17 @@
 {
   "release": false,
   "trackingActive": false,
-  "gtmConfigured": false,
-  "ga4Configured": false,
+  "gtmConfigured": true,
+  "ga4Configured": true,
   "clarityConfigured": false,
   "whatsappShown": false,
   "routes": 19,
   "indexableRoutes": 18,
-  "files": 37,
+  "files": 38,
   "assetVersions": {
-    "assets/css/style.css": "fd8538b49a",
+    "assets/css/style.css": "ace203ed52",
     "assets/css/consent.css": "9d0bb7ded0",
-    "assets/js/main.js": "71140127cd",
+    "assets/js/main.js": "2d5066b3d9",
     "assets/js/measurement.js": "af4bc230e3"
   }
 }

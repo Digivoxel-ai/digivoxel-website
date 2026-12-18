@@ -59,6 +59,9 @@ Options -Indexes
   Require all denied
 </FilesMatch>
 
+# Private application directories must never be reachable from the web root.
+RedirectMatch 404 ^/(?:lib|bin|config|migrations|tests|vendor)(?:/|$)
+
 # Canonical host/HTTPS redirects. Preferred origin: https://www.digivoxel.in
 # One hop for every homepage variant, then index.html normalisation.
 # Query strings are preserved (Apache appends them when the target has no "?").

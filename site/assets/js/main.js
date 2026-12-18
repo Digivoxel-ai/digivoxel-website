@@ -1,10 +1,12 @@
 // DIGIVOXEL - site behaviour. Effects are loaded only on pages that use them.
 import { initCursor } from "./cursor.js";
 import { initMeasurement } from "./measurement.js";
+import { initAboutTimeline } from "./about-timeline.js";
 
 window.__dvMainLoaded = true;
 initCursor();
 const measurement = initMeasurement();
+initAboutTimeline();
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -26,6 +28,8 @@ if (header) {
   let headerHeight = header.offsetHeight;
   let heroBottom = 0;
   let themedSections = [];
+  let lastScrollY = scrollY;
+  let scrollDirection = 0;
   const themedElements = $$("main [data-nav-theme]");
   const themeObserver = new ResizeObserver(() => { measureSections(); updateTheme(); });
   themedElements.forEach((el) => themeObserver.observe(el));
@@ -57,13 +61,35 @@ if (header) {
 
   const updateHeader = () => {
     ticking = false;
-    if (menuOpen) return;
-    // Use the real hero boundary, not a hardcoded scroll position.
-    const heroOwnsNav = Boolean(hero) && innerWidth >= 1200;
-    const heroAtTop = heroOwnsNav && heroBottom - scrollY > headerHeight;
-    header.classList.toggle("is-hidden", heroAtTop);
-    header.toggleAttribute("inert", heroAtTop);
-    if (heroAtTop) header.setAttribute("aria-hidden", "true");
+    const focused = header.contains(document.activeElement);
+    if (menuOpen) {
+      header.classList.remove("is-hidden");
+      updateTheme();
+      return;
+    }
+    let hidden;
+    let solid = false;
+    if (hero) {
+      // Landing page: preserve the approved hero-boundary behaviour.
+      const heroOwnsNav = innerWidth >= 1200;
+      hidden = heroOwnsNav && heroBottom - scrollY > headerHeight;
+    } else {
+      // Internal pages: thresholded direction-aware header.
+      const y = scrollY;
+      const delta = y - lastScrollY;
+      if (Math.abs(delta) > 8) {
+        scrollDirection = delta > 0 ? 1 : -1;
+        lastScrollY = y;
+      }
+      if (y <= 4) scrollDirection = 0;
+      const jump = Math.abs(delta) > innerHeight * 2.5;
+      hidden = !focused && !jump && y > 4 && scrollDirection === 1;
+      solid = !hidden && y > 4 && (scrollDirection === -1 || focused);
+    }
+    header.classList.toggle("is-hidden", hidden);
+    header.classList.toggle("is-solid", solid);
+    header.toggleAttribute("inert", hidden);
+    if (hidden) header.setAttribute("aria-hidden", "true");
     else header.removeAttribute("aria-hidden");
     updateTheme();
   };
@@ -279,8 +305,9 @@ if (form) {
     try {
       const response = await fetch(form.action, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" }, signal: controller.signal });
       const json = await response.json().catch(() => ({}));
-      if (json && json.ignored) { status.className = "status"; status.textContent = "Thanks."; return; }
-      if (!response.ok || !json.ok || !json.lead_id) {
+      if (json && json.ignored) { status.className = "status err"; status.textContent = "This submission could not be accepted. Please email us directly."; return; }
+      const accepted = response.ok && json && json.success === true && typeof json.lead_reference === "string" && json.lead_reference.trim() !== "";
+      if (!accepted) {
         if (Array.isArray(json.fields)) {
           const messages = {
             name: "Please check your name.", email: "Please check your email address.", phone: "Please check your phone number.",
@@ -288,22 +315,50 @@ if (form) {
           };
           json.fields.forEach((name) => { if (messages[name]) setError(name, messages[name]); });
         }
-        const reason = response.status >= 500 ? "network_or_server" : "rejected";
-        const message = typeof json.error === "string" ? json.error : "We could not send your message.";
-        throw Object.assign(new Error(message), { reason });
+        const reason = response.status >= 500 || response.status === 429 ? "network_or_server" : "rejected";
+        const message = typeof json.message === "string" ? json.message : "We could not send your message.";
+        throw Object.assign(new Error(message), { reason, status: response.status });
       }
-      measurement.leadAccepted(json.lead_id);
+      // A duplicate (HTTP 200) is already persisted: show the original reference but never count it twice.
+      if (json.duplicate !== true) {
+        try { measurement.leadAccepted(json.lead_reference); } catch { /* analytics must not change the UI */ }
+      }
       form.reset();
       started = false;
       status.className = "status ok";
-      status.textContent = "Thanks! Your message was received. We’ll reply as soon as we can.";
+      status.textContent = "";
+      const card = document.createElement("div");
+      card.className = "contact-success-card";
+      card.innerHTML = '<span class="contact-success-icon" aria-hidden="true"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg></span>';
+      const heading = document.createElement("strong");
+      heading.textContent = "You’re all set.";
+      const copy = document.createElement("p");
+      copy.textContent = "Your enquiry has been received. Our team will get in touch with you shortly.";
+      const reference = document.createElement("span");
+      reference.className = "contact-success-ref";
+      reference.textContent = `Reference: ${json.lead_reference}`;
+      card.append(heading, copy, reference);
+      status.append(card);
+      setTimeout(() => {
+        const rect = card.getBoundingClientRect();
+        if (rect.top < 0 || rect.bottom > innerHeight) {
+          card.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+        }
+      }, 60);
     } catch (error) {
       const reason = error && error.reason ? error.reason : "network_or_server";
+      const code = error && error.status;
       status.className = "status err";
       status.textContent = error && error.name === "AbortError"
-        ? "The request timed out. Your text is still here - please try again, or email us using the address below."
-        : "We couldn’t send your message right now. Your text is still here. Please try again, or email us using the address below.";
-      measurement.formError(reason);
+        ? "We couldn’t confirm your submission. Please try again."
+        : code === 429
+          ? "Too many messages. Please try again later, or email us directly."
+          : code >= 500
+            ? "We couldn’t submit your enquiry. Your details have been preserved. Please try again."
+            : code === 400 || code === 422
+              ? "Please check the highlighted fields and try again."
+              : "We couldn’t submit your enquiry. Your details have been preserved. Please try again.";
+      try { measurement.formError(reason); } catch { /* analytics must not mask the result */ }
     } finally {
       clearTimeout(timer);
       if (submit) { submit.disabled = false; submit.removeAttribute("aria-busy"); }

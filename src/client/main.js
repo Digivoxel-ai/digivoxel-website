@@ -205,41 +205,28 @@ if (magnetic && matchMedia("(hover: hover) and (pointer: fine)").matches && !red
   magnetic.addEventListener("pointerleave", () => { targetX = 0; targetY = 0; schedule(); });
 }
 
-/* ---------------- Cases slider (home) ---------------- */
-const slider = $("[data-cases-slider]");
-if (slider) {
-  const data = JSON.parse($("[data-cases-json]", slider).textContent);
-  const slides = $$(".slide", slider);
-  const content = $(".case-card .content", slider);
-  let i = 0, timer = 0, inView = true;
-  new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; }).observe(slider);
-  const show = (n) => {
-    i = (n + data.length) % data.length;
-    slides.forEach((s, k) => { s.classList.toggle("is-active", k === i); s.setAttribute("aria-hidden", String(k !== i)); });
-    content.classList.add("is-swapping");
-    setTimeout(() => {
-      const c = data[i];
-      $("[data-case-type]", slider).textContent = c.type;
-      $("[data-case-name]", slider).textContent = c.name;
-      $("[data-case-short]", slider).textContent = c.short;
-      const metrics = $("[data-case-metrics]", slider);
-      metrics.replaceChildren(...c.metrics.map((m) => { const span = document.createElement("span"); span.textContent = m; return span; }));
-      content.href = `/cases/${c.slug}/`;
-      content.classList.remove("is-swapping");
-    }, 350);
+/* ---------------- Portfolio category filters ---------------- */
+const portfolioFilters = $("[data-portfolio-filters]");
+if (portfolioFilters) {
+  const buttons = $$("[data-portfolio-filter]", portfolioFilters);
+  const projects = $$("[data-project-categories]");
+  const portfolioGroups = $$("[data-portfolio-group]");
+  const status = $("[data-portfolio-status]");
+  let activeCategory = null;
+  const selectCategory = (category) => {
+    activeCategory = category;
+    buttons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.portfolioFilter === category)));
+    let visible = 0;
+    projects.forEach((project) => {
+      project.hidden = category !== null && !project.dataset.projectCategories.split(" ").includes(category);
+      if (!project.hidden) visible++;
+    });
+    portfolioGroups.forEach((group) => { group.hidden = !group.querySelector("[data-project-categories]:not([hidden])"); });
+    if (status) status.textContent = visible + (visible === 1 ? " project shown" : " projects shown");
   };
-  const restart = () => {
-    clearInterval(timer);
-    if (!reduced) timer = setInterval(() => { if (inView && !document.hidden && !paused) show(i + 1); }, 6000);
-  };
-  let paused = false;
-  slider.addEventListener("mouseenter", () => { paused = true; });
-  slider.addEventListener("mouseleave", () => { paused = false; });
-  slider.addEventListener("focusin", () => { paused = true; });
-  slider.addEventListener("focusout", () => { paused = false; });
-  $("[data-case-prev]", slider).addEventListener("click", () => { show(i - 1); restart(); });
-  $("[data-case-next]", slider).addEventListener("click", () => { show(i + 1); restart(); });
-  restart();
+  buttons.forEach((button) => button.addEventListener("click", () => selectCategory(activeCategory === button.dataset.portfolioFilter ? null : button.dataset.portfolioFilter)));
+  selectCategory(null);
+  portfolioFilters.hidden = false;
 }
 
 /* ---------------- "goal" letters: playful bounce loop ---------------- */
@@ -272,13 +259,14 @@ if (form) {
   const validate = () => {
     const data = new FormData(form);
     const errors = {};
-    if (!String(data.get("name") || "").trim()) errors.name = "Please enter your name.";
+    const name = String(data.get("name") || "").trim();
+    if (!name) errors.name = "Please enter your name.";
+    const phone = String(data.get("phone") || "").trim();
+    const digits = phone.replace(/\D/g, "");
+    if (!phone) errors.phone = "Please enter your phone number.";
+    else if (digits.length < 6 || digits.length > 15 || !/^[0-9+()\-\s.]+$/.test(phone)) errors.phone = "Please enter a valid phone number.";
     const email = String(data.get("email") || "").trim();
-    if (!email) errors.email = "Please enter your email address.";
-    else if (!/^[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+$/.test(email)) errors.email = "Please enter a valid email address.";
-    if (!String(data.get("message") || "").trim()) errors.message = "Please tell us about your project.";
-    const link = String(data.get("link") || "").trim();
-    if (link && !/^https?:\/\/\S+$/i.test(link)) errors.link = "Use a full https:// link, or leave this empty.";
+    if (email && !/^[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+$/.test(email)) errors.email = "Please enter a valid email address.";
     return errors;
   };
   let started = false;

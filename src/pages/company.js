@@ -139,7 +139,7 @@ ${layout.header({ current: path })}
       </div>
       <p class="about-section-lede">A selection of branding and digital experiences.</p>
       <div class="about-work-grid">
-        ${portfolio.featured.filter((p) => p.slides.length).map((p) => `<a class="about-work-card" href="${e(p.liveWebsite)}" target="_blank" rel="noopener noreferrer" aria-label="Visit ${e(p.title)} website (opens in a new tab)">
+        ${portfolio.featured.filter((p) => p.slides.length && p.showOnAbout !== false).map((p) => `<a class="about-work-card" href="${e(p.href || p.liveWebsite)}"${p.liveWebsite ? ' target="_blank" rel="noopener noreferrer"' : ""} aria-label="${e(p.liveWebsite ? "Visit " + p.title + " website (opens in a new tab)" : "View " + p.title + " project")}">
           <figure>${img({ src: p.slides[0].image, alt: p.slides[0].alt })}</figure>
           <div class="about-work-meta"><h3>${e(p.title)}</h3><span aria-hidden="true">↗</span></div>
           <p>${e(p.meta || p.category)}</p>

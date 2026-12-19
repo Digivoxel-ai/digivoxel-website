@@ -48,14 +48,20 @@ final class LeadValidator
         if ($name === '' || mb_strlen($name) > 100) {
             $errors[] = 'name';
         }
-        if ($email === '' || strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $errors[] = 'email';
-        }
-        if ($phone !== '') {
-            $digits = (string) preg_replace('/\D/', '', $phone);
-            if (mb_strlen($phone) > 30 || strlen($digits) < 6 || strlen($digits) > 15 || !preg_match('/^[0-9+()\-\s.]+$/', $phone)) {
-                $errors[] = 'phone';
+        $phoneDigits = (string) preg_replace('/\D/', '', $phone);
+        if ($phone === '') {
+            $errors[] = 'phone';
+        } elseif (mb_strlen($phone) > 30 || strlen($phoneDigits) < 6 || strlen($phoneDigits) > 15 || !preg_match('/^[0-9+()\-\s.]+$/', $phone)) {
+            $errors[] = 'phone';
+        } else {
+            // Normalise for storage: keep one leading + and digits only.
+            $normalised = ($phone[0] === '+' ? '+' : '') . $phoneDigits;
+            if (strlen($normalised) <= 16) {
+                $phone = $normalised;
             }
+        }
+        if ($email !== '' && (strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL))) {
+            $errors[] = 'email';
         }
         if ($website !== '') {
             $valid = filter_var($website, FILTER_VALIDATE_URL);
@@ -67,7 +73,7 @@ final class LeadValidator
         if ($service !== '' && !in_array($service, self::SERVICE_SLUGS, true)) {
             $errors[] = 'service';
         }
-        if ($message === '' || mb_strlen($message) > 5000) {
+        if (mb_strlen($message) > 5000) {
             $errors[] = 'message';
         }
 
@@ -172,10 +178,10 @@ final class LeadRepository
                 $stmt->execute([
                     ':reference' => $reference,
                     ':name' => $lead['name'],
-                    ':email' => $lead['email'],
+                    ':email' => (string) ($lead['email'] ?? ''),
                     ':phone' => $lead['phone'],
                     ':service' => $lead['service'],
-                    ':message' => $lead['message'],
+                    ':message' => (string) ($lead['message'] ?? ''),
                     ':form_id' => 'contact',
                     ':source_page' => $attribution['source_page'] ?? null,
                     ':landing_page' => $attribution['landing_page'] ?? null,

@@ -62,7 +62,7 @@ function createLayout({ business, integrations, measurement, services, asset }) 
 
   const sprite = `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">${SPRITE_PATHS}</svg>`;
 
-  const head = ({ title, description, path, image = "/assets/img/og-image.jpg", type = "website", noindex = false, schema = [], pageType = "page", service = "", portfolio = "" }) => {
+  const head = ({ title, description, path, image = "/assets/img/og-image.jpg", type = "website", noindex = false, schema = [], pageType = "page", service = "", portfolio = "", preloadImages = [] }) => {
     const canonical = abs(path);
     const ogImage = abs(image);
     const verification = [
@@ -110,6 +110,8 @@ ${verification}
 <meta name="theme-color" content="#000000">
 <link rel="preload" href="/assets/fonts/mozilla-text.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/inter-display-300.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/img/panda-christmas.webp" as="image" type="image/webp" fetchpriority="high">
+${preloadImages.map((p) => `<link rel="preload" href="${e(p.href)}" as="image" type="image/webp"${p.media ? ` media="${e(p.media)}"` : ""}${p.fetchpriority ? ` fetchpriority="${e(p.fetchpriority)}"` : ""}>`).join("\n")}
 <link rel="stylesheet" href="${e(asset("/assets/css/style.css"))}">
 <link rel="stylesheet" href="${e(asset("/assets/css/consent.css"))}">
 <script>document.documentElement.classList.remove("no-js");document.documentElement.classList.add("js");setTimeout(function(){if(!window.__dvMainLoaded)document.documentElement.classList.add("reveal-fallback");},3000);</script>
@@ -198,7 +200,7 @@ ${schema.map((s) => jsonLd(s)).join("\n")}
 
   const scripts = () => `<script src="${e(asset("/assets/js/consent-core.js"))}"></script>
 <script type="module" src="${e(asset("/assets/js/main.js"))}"></script>
-<script src="${e(asset("/assets/js/panda-guide.js"))}" defer></script>
+<script src="${e(asset("/assets/js/panda-guide.js"))}" defer fetchpriority="high"></script>
 </body>
 </html>`;
 

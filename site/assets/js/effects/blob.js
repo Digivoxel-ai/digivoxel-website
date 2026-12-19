@@ -1,6 +1,6 @@
 // "Welcome" 3D shape: a textured sphere whose radius ripples in spiral bands.
 // Drag to rotate (with easing).
-import { createGL, program, loadTexture, visibleLoop } from "./gl.js";
+import { createGL, program, loadTexture, visibleLoop } from "./gl.js?v=b907315d55";
 
 const SETTINGS = {
   amplitude: 0.74,

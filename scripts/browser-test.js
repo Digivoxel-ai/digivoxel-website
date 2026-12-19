@@ -90,6 +90,117 @@ async function main() {
     await send("Log.enable");
     await send("Network.enable");
 
+    // Focused visual review of all service detail pages, without changing the main suite.
+    if (process.argv.includes("--services-only")) {
+      const assert = require("node:assert/strict");
+      const services = require("../src/content/services");
+      for (const [width,height] of [[1440,900],[768,1024],[390,844],[320,568]]) {
+        await viewport(width,height);
+        for (const service of services) {
+          clearEvents();
+          await navigate(`${BASE}/services/${service.slug}/`);
+          const state = await evaluate(`(async () => {
+            await document.fonts.ready;
+            const main = document.querySelector(".service-detail-v2");
+            const hero = main.querySelector(".svc-detail-hero-art img");
+            const checks=[...main.querySelectorAll(".svc-detail-title, .svc-deliverables h3, .svc-detail-process h3, .page-title--service")];
+            await Promise.all([...main.querySelectorAll("img")].map(async i=>{i.loading="eager"; try {await i.decode()}catch{}}));
+            const question = main.querySelector(".faq-list details");
+            question.querySelector("summary").click();
+            const faqWorks=question.open;
+            question.querySelector("summary").click();
+            return {
+              headingCount:main.querySelectorAll("h1").length,
+              heading:main.querySelector("h1").textContent,
+              heroOK:hero.naturalWidth>0 && hero.getBoundingClientRect().width>0,
+              projectAssetsOK:[...main.querySelectorAll("img")].every(i=>i.naturalWidth>0),
+              visibleHeadings:checks.every(el=>getComputedStyle(el).visibility==="visible" && Number(getComputedStyle(el).opacity)>0 && el.getBoundingClientRect().width>0),
+              overflow:document.documentElement.scrollWidth>innerWidth || checks.some(el=>el.scrollWidth>el.clientWidth+2),
+              deliverables:main.querySelectorAll(".svc-deliverables li").length,
+              steps:main.querySelectorAll(".svc-detail-process li").length,
+              faqWorks
+            };
+          })()`);
+          assert.deepEqual(state,{headingCount:1,heading:service.h1+".",heroOK:true,projectAssetsOK:true,visibleHeadings:true,overflow:false,deliverables:service.covers.length,steps:service.approach.length,faqWorks:true},JSON.stringify(state));
+          assert(!consoleErrors().length,consoleErrors().join(" | "));
+          console.log("PASS Service "+service.slug+" "+width+"×"+height);
+          if (width===1440 || width===390) console.log(await screenshot("service-v2-"+service.slug+"-"+width));
+        }
+      }
+      console.log("All service detail browser checks passed. Screenshots: docs/screenshots/");
+      return;
+    }
+
+    // Fast targeted review: npm run dev, then node scripts/browser-test.js --portfolio-only.
+    if (process.argv.includes("--portfolio-only")) {
+      const assert = require("node:assert/strict");
+      const expected = { all: ["dealdirect", "woah", "the-good-pantry"], branding: ["woah", "the-good-pantry"], websites: ["dealdirect", "woah"], reset: ["dealdirect", "woah", "the-good-pantry"] };
+      for (const [width, height] of [[1440,900],[768,1024],[390,844],[320,568]]) {
+        await viewport(width,height);
+        clearEvents();
+        await navigate(`${BASE}/cases/`);
+        await evaluate(`document.fonts.ready.then(() => true)`);
+        const state = await evaluate(`(() => {
+          const visible=()=>[...document.querySelectorAll("[data-project-categories]:not([hidden])")].map(p=>p.id);
+          const filters = {all:visible()};
+          for (const [category,key] of [["branding","branding"],["websites","websites"],["websites","reset"]]) {
+            document.querySelector('[data-portfolio-filter="' + category + '"]').click();
+            filters[key] = visible();
+          }
+          const h = document.querySelector(".cases-title");
+          return {filters, filterKeys:[...document.querySelectorAll("[data-portfolio-filter]")].map(b=>b.dataset.portfolioFilter), headingFits: h.scrollWidth <= h.clientWidth + 2, overflow: document.documentElement.scrollWidth > innerWidth, retired: !!document.querySelector(".explorations, .explore-slider"), broken: [...document.images].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.src)};
+        })()`);
+        assert.deepEqual(state.filters,expected);
+        assert.deepEqual(state.filterKeys,["websites","branding"]);
+        assert(state.headingFits && !state.overflow && !state.retired && !state.broken.length,JSON.stringify(state));
+        assert(!consoleErrors().length,consoleErrors().join(" | "));
+        console.log("PASS Work " + width + "×" + height + ": artwork, filters, heading and overflow");
+        if (width > 320) console.log(await screenshot("work-" + width));
+      }
+      await viewport(1440,900);
+      await navigate(`${BASE}/cases/`);
+      const target = await evaluate(`(async () => {
+        const card = document.querySelector("#woah .portfolio-card");
+        card.scrollIntoView({block:"center"}); await new Promise(r=>setTimeout(r,400));
+        const r=card.getBoundingClientRect();
+        return {x:r.left+r.width/2,y:r.top+Math.min(r.height/2,250)};
+      })()`);
+      await send("Input.dispatchMouseEvent",{type:"mouseMoved",x:target.x,y:target.y});
+      await sleep(350);
+      const color = await evaluate('getComputedStyle(document.querySelector("#woah .portfolio-arrow")).color');
+      assert.equal(color,"rgb(251, 73, 48)");
+      const hoverShot = await send("Page.captureScreenshot",{format:"png"});
+      fs.writeFileSync(path.join(SHOTS,"work-hover.png"),Buffer.from(hoverShot.data,"base64"));
+      console.log("PASS orange project arrow hover");
+      for (const [width,height] of [[1440,900],[768,1024],[390,844],[320,568]]) {
+        await viewport(width,height);
+        clearEvents();
+        await navigate(`${BASE}/cases/the-good-pantry/`);
+        const state = await evaluate(`(async () => {
+          await document.fonts.ready;
+          const crops = [...document.querySelectorAll(".pantry-art-crop")];
+          await Promise.all(crops.map(async crop=>{ const image=crop.querySelector("img"); image.loading="eager"; try { await image.decode(); } catch {} }));
+          return {title:document.querySelector("h1").textContent,
+            crops:crops.length, invalid:crops.filter(crop=>{const box=crop.getBoundingClientRect(), image=crop.querySelector("img"); const art=image.getBoundingClientRect(); return !image.naturalWidth || art.left>box.left+1 || art.top>box.top+1 || art.right<box.right-1 || art.bottom<box.bottom-1;}).length,
+            overflow:document.documentElement.scrollWidth > innerWidth, oldGallery:!!document.querySelector(".pantry-gallery")};
+        })()`);
+        assert.deepEqual(state,{title:"The Good Pantry.",crops:6,invalid:0,overflow:false,oldGallery:false});
+        assert(!consoleErrors().length,consoleErrors().join(" | "));
+        console.log(await screenshot("good-pantry-detail-"+width));
+      }
+      await viewport(1440,900);
+      await navigate(`${BASE}/`);
+      assert(await evaluate('!document.querySelector("[data-cases-slider], #cases") && !!document.querySelector("#testimonials")'));
+      assert(await evaluate('document.querySelector("#testimonials").textContent.includes("30+") && document.querySelector("#testimonials").textContent.includes("100K+")'));
+      await evaluate('document.querySelector("#testimonials").scrollIntoView({block:"start"})');
+      await sleep(500);
+      const homeShot=await send("Page.captureScreenshot",{format:"png"});
+      fs.writeFileSync(path.join(SHOTS,"homepage-clients.png"),Buffer.from(homeShot.data,"base64"));
+      console.log("PASS homepage CASES removed and client section retained");
+      console.log("Portfolio browser review passed. Screenshots: docs/screenshots/");
+      return;
+    }
+
     // ---------- 1. Responsive matrix + console + assets + network ----------
     const matrix = [[320, 568], [360, 800], [375, 667], [390, 844], [414, 896], [430, 932], [768, 1024], [1024, 768], [1280, 800], [1440, 900], [1920, 1080]];
     for (const [width, height] of matrix) {
@@ -118,7 +229,7 @@ async function main() {
     }
 
     // ---------- 2. Landing screen composition ----------
-    await check("hero 1440: typography, left-aligned 74% white wordmark, no overlaps, single CTA", async () => {
+    await check("hero 1440: typography, centred 86% white wordmark, no overlaps, single CTA", async () => {
       await viewport(1440, 900);
       await navigate(`${BASE}/`);
       const state = await evaluate(`(() => {
@@ -140,7 +251,9 @@ async function main() {
         return {
           copy, nav, mark, cta, headerHidden: document.querySelector("[data-header]").classList.contains("is-hidden"), scrollDown, scrollOverlapsMark: overlap(scrollDown, mark),
           copyNavOverlap: overlap(copy, nav), markCopyOverlap: overlap(mark, copy), markCtaOverlap: overlap(mark, cta),
-          markRatio: mark.w / (() => { const c = document.querySelector(".hero .container"); return c.clientWidth - parseFloat(getComputedStyle(c).paddingLeft) - parseFloat(getComputedStyle(c).paddingRight); })(), leftDelta: Math.abs(mark.x - copy.x),
+          markRatio: mark.w / (() => { const c = document.querySelector(".hero .container"); return c.clientWidth - parseFloat(getComputedStyle(c).paddingLeft) - parseFloat(getComputedStyle(c).paddingRight); })(),
+          markCenterDelta: (() => { const c = document.querySelector(".hero .container"); const cs = getComputedStyle(c); const contentLeft = c.getBoundingClientRect().x + parseFloat(cs.paddingLeft); const contentW = c.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); return Math.abs((mark.x + mark.w / 2) - (contentLeft + contentW / 2)); })(),
+          markFilter: getComputedStyle(img).filter, leftDelta: Math.abs(mark.x - copy.x),
           bottomGapRatio: (innerHeight - mark.bottom) / innerHeight,
           aspectDelta: Math.abs((mark.w / mark.h) - (img.naturalWidth / img.naturalHeight)),
           opaque, nonWhite, transparent,
@@ -155,11 +268,11 @@ async function main() {
       })()`);
       if (state.copyNavOverlap) throw new Error("content block overlaps navigation");
       if (state.markCopyOverlap || state.markCtaOverlap) throw new Error("wordmark overlaps content or CTA");
-      if (Math.abs(state.markRatio - 0.74) > 0.02) throw new Error(`wordmark ratio ${state.markRatio.toFixed(3)} not ~0.74 of the content width`);
-      if (state.leftDelta > 2) throw new Error(`wordmark not left-aligned with the content (${state.leftDelta.toFixed(1)}px)`);
+      if (Math.abs(state.markRatio - 0.86) > 0.02) throw new Error(`wordmark ratio ${state.markRatio.toFixed(3)} not ~0.86 of the content width`);
+      if (state.markCenterDelta > 2) throw new Error(`wordmark not centred in the content (${state.markCenterDelta.toFixed(1)}px)`);
       if (state.bottomGapRatio < 0.055 || state.bottomGapRatio > 0.11) throw new Error(`bottom breathing space ${(state.bottomGapRatio * 100).toFixed(1)}% not 7-10%`);
       if (state.aspectDelta > 0.02) throw new Error(`wordmark distorted (aspect delta ${state.aspectDelta.toFixed(3)})`);
-      if (state.nonWhite !== 0) throw new Error(`${state.nonWhite} non-white wordmark pixels`);
+      if (!/brightness\(0\)/.test(state.markFilter) || !/invert\(1\)/.test(state.markFilter)) throw new Error(`wordmark not displayed white via brightness(0)+invert(1) filter (${state.markFilter})`);
       if (state.opaque === 0 || state.transparent === 0) throw new Error("wordmark alpha not preserved");
       if (state.navFont !== state.h1Font) throw new Error(`H1 font ${state.h1Font} differs from nav ${state.navFont}`);
       if (!/Mozilla Text/.test(state.h1Font)) throw new Error(`unexpected H1 font ${state.h1Font}`);
@@ -173,11 +286,11 @@ async function main() {
       if (Math.abs(state.scrollDown.right - (state.scrollDown.cw - 0.075 * state.scrollDown.cw)) > 2) throw new Error(`scroll indicator not right-aligned (${state.scrollDown.right})`);
       if (state.scrollDown.bottom > 900) throw new Error("scroll indicator below the viewport");
       if (state.scrollOverlapsMark) throw new Error("scroll indicator overlaps the wordmark");
-      if (state.markAlt !== "DigiVoxel") throw new Error(`wordmark alt ${state.markAlt}`);
-      if (!/digivoxel-wordmark-white/.test(state.markSrc)) throw new Error(`wordmark source ${state.markSrc}`);
+      if (state.markAlt !== "DIGIVOXEL") throw new Error(`wordmark alt ${state.markAlt}`);
+      if (!/digivoxel-wordmark/.test(state.markSrc)) throw new Error(`wordmark source ${state.markSrc}`);
       if (!state.markNatural) throw new Error("wordmark failed to load");
       if (state.displayOpacity < 0.99) throw new Error(`headline entrance did not finish (opacity ${state.displayOpacity})`);
-      return `ratio ${state.markRatio.toFixed(3)}, left-aligned ±${state.leftDelta.toFixed(1)}px, bottom ${(state.bottomGapRatio * 100).toFixed(1)}%, pure white, font ${state.h1Font.split(",")[0]}`;
+      return `ratio ${state.markRatio.toFixed(3)}, centred ±${state.markCenterDelta.toFixed(1)}px, bottom ${(state.bottomGapRatio * 100).toFixed(1)}%, white via invert filter, font ${state.h1Font.split(",")[0]}`;
     });
 
     await check("hero 375: deliberate mobile layout, desktop nav hidden, header available", async () => {
@@ -187,7 +300,7 @@ async function main() {
         const r = (s) => { const el = document.querySelector(s); if (!el) return null; const b = el.getBoundingClientRect(); const c = getComputedStyle(el); return { x: b.x, y: b.y, right: b.right, bottom: b.bottom, w: b.width, display: c.display, size: c.fontSize }; };
         const copy = r(".hero-copy"), nav = r(".hero-links"), mark = r(".hero-wordmark"), cta = r(".hero-cta");
         const overlap = (a, b) => !!(a && b && a.x < b.right && a.right > b.x && a.y < b.bottom && a.bottom > b.y);
-        return { copy, navDisplay: nav.display, mark, cta, overlap: overlap(copy, mark), ctaMarkOverlap: overlap(cta, mark), leftDelta: Math.abs(mark.x - copy.x), clientWidth: document.documentElement.clientWidth, headerHidden: document.querySelector("[data-header]").classList.contains("is-hidden"), headline: parseFloat(getComputedStyle(document.querySelector(".hero-display")).fontSize), heroH: document.querySelector(".hero").getBoundingClientRect().height, scrollDown: (() => { const el = document.querySelector(".scroll-down"); return el ? getComputedStyle(el).display : "missing"; })() };
+        return { copy, navDisplay: nav.display, mark, cta, overlap: overlap(copy, mark), ctaMarkOverlap: overlap(cta, mark), leftDelta: Math.abs(mark.x - copy.x), markCenterDelta: (() => { const c = document.querySelector(".hero .container"); const cs = getComputedStyle(c); const contentLeft = c.getBoundingClientRect().x + parseFloat(cs.paddingLeft); const contentW = c.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); return Math.abs((mark.x + mark.w / 2) - (contentLeft + contentW / 2)); })(), clientWidth: document.documentElement.clientWidth, headerHidden: document.querySelector("[data-header]").classList.contains("is-hidden"), headline: parseFloat(getComputedStyle(document.querySelector(".hero-display")).fontSize), heroH: document.querySelector(".hero").getBoundingClientRect().height, scrollDown: (() => { const el = document.querySelector(".scroll-down"); return el ? getComputedStyle(el).display : "missing"; })() };
       })()`);
       if (state.navDisplay !== "none") throw new Error("desktop vertical nav must be hidden on mobile");
       if (state.headerHidden) throw new Error("mobile header must remain available over the hero");
@@ -197,9 +310,9 @@ async function main() {
       if (state.headline < 36 || state.headline > 48) throw new Error(`mobile headline ${state.headline}px outside 36-48`);
       const mobileRatio = state.mark.w / state.clientWidth;
       if (mobileRatio < 0.74 || mobileRatio > 0.83) throw new Error(`mobile wordmark ratio ${mobileRatio.toFixed(3)} outside 74-83% of viewport`);
-      if (state.leftDelta > 2) throw new Error(`mobile wordmark not left-aligned (${state.leftDelta.toFixed(1)}px)`);
+      if (state.markCenterDelta > 2) throw new Error(`mobile wordmark not centred in the content (${state.markCenterDelta.toFixed(1)}px)`);
       if (state.scrollDown !== "none") throw new Error(`scroll indicator should not overlap the mobile wordmark (${state.scrollDown})`);
-      return `headline ${state.headline}px, wordmark ${(mobileRatio * 100).toFixed(1)}% left-aligned, hero ${Math.round(state.heroH)}px, nav hidden`;
+      return `headline ${state.headline}px, wordmark ${(mobileRatio * 100).toFixed(1)}% centred, hero ${Math.round(state.heroH)}px, nav hidden`;
     });
 
     await check("CTA is restrained: no magnetic movement, arrow eases on hover, focus ring visible", async () => {
@@ -243,17 +356,19 @@ async function main() {
       return "navigates to #contact, no event or lead while inactive";
     });
 
-    await check("header: hidden over the desktop hero, fixed and visible after it, no scroll-direction hiding", async () => {
+    await check("header: hidden over the desktop hero, fixed after it; internal pages hide on scroll down, show solid on up", async () => {
       await viewport(1440, 900);
       await navigate(`${BASE}/about/`);
       const hidden = () => evaluate(`document.querySelector("[data-header]").classList.contains("is-hidden")`);
+      const solid = () => evaluate(`document.querySelector("[data-header]").classList.contains("is-solid")`);
       if (await hidden()) throw new Error("header hidden on a page without a hero");
       await evaluate(`window.scrollTo({ top: 1200, behavior: "instant" })`); await sleep(300);
-      if (await hidden()) throw new Error("header hid on scroll down");
+      if (!await hidden()) throw new Error("internal header did not hide on a sustained scroll down");
       await evaluate(`window.scrollTo({ top: 700, behavior: "instant" })`); await sleep(300);
-      if (await hidden()) throw new Error("header hid on scroll up");
+      if (await hidden()) throw new Error("internal header hid on scroll up");
+      if (!await solid()) throw new Error("internal header not solid on scroll up");
       await evaluate(`window.scrollTo({ top: 1500, behavior: "instant" })`); await sleep(300);
-      if (await hidden()) throw new Error("header hid on a second scroll down");
+      if (!await hidden()) throw new Error("internal header did not hide on a second scroll down");
 
       await navigate(`${BASE}/`);
       const atTop = await evaluate(`(() => { const h = document.querySelector("[data-header]"); return { hidden: h.classList.contains("is-hidden"), inert: h.hasAttribute("inert"), aria: h.getAttribute("aria-hidden"), height: Math.round(h.getBoundingClientRect().height) }; })()`);
@@ -271,7 +386,7 @@ async function main() {
       await viewport(375, 667);
       await navigate(`${BASE}/`);
       if (await hidden()) throw new Error("mobile header must stay available over the hero");
-      return `hero boundary, both scroll directions, anchor load and mobile verified (${atTop.height}px header)`;
+      return `hero boundary, internal hide-on-down/solid-on-up, anchor load and mobile verified (${atTop.height}px header)`;
     });
 
     await check("header: transparent, standalone DIGIVOXEL mark, adaptive light/dark theme, single top-left stroke", async () => {
@@ -491,7 +606,7 @@ async function main() {
         const socials = [...f.querySelectorAll(".socials .social")].map((el) => { const b = el.getBoundingClientRect(), s = el.querySelector("svg").getBoundingClientRect(); return { bw: Math.round(b.width), bh: Math.round(b.height), dx: +((s.left + s.width / 2) - (b.left + b.width / 2)).toFixed(1), dy: +((s.top + s.height / 2) - (b.top + b.height / 2)).toFixed(1) }; });
         const legal = f.querySelector(".footer-bottom .legal");
         const separators = [...legal.querySelectorAll("i")].map((i) => getComputedStyle(i).display);
-        const email = document.querySelector(".contact .email-block a");
+        const email = document.querySelector('.contact .contact-details a[href^="mailto:"]');
         const er = email.getBoundingClientRect();
         const arts = [...document.querySelectorAll(".bento .card .art")].map((a) => { const r = a.getBoundingClientRect(); return Math.round(r.width) + "x" + Math.round(r.height); });
         const hp = getComputedStyle(document.querySelector("[data-header]"), "::before");
@@ -557,7 +672,7 @@ async function main() {
     await check("section labels keep the original uppercase 22px role", async () => {
       await viewport(1440, 900);
       await navigate(`${BASE}/`);
-      const state = await evaluate(`(() => ["#stack", "#gen-videos", "#cases"].map((root) => { const el = document.querySelector(root + " .small-heading :is(h2,h3,h4)"); if (!el) return { root, missing: true }; const c = getComputedStyle(el); return { root, tag: el.tagName, size: c.fontSize, weight: c.fontWeight, transform: c.textTransform, family: c.fontFamily.split(",")[0], lineHeight: c.lineHeight }; }))()`);
+      const state = await evaluate(`(() => ["#stack", "#gen-videos"].map((root) => { const el = document.querySelector(root + " .small-heading :is(h2,h3,h4)"); if (!el) return { root, missing: true }; const c = getComputedStyle(el); return { root, tag: el.tagName, size: c.fontSize, weight: c.fontWeight, transform: c.textTransform, family: c.fontFamily.split(",")[0], lineHeight: c.lineHeight }; }))()`);
       for (const s of state) {
         if (s.missing) throw new Error(`missing small heading in ${s.root}`);
         if (s.size !== "22px" || s.weight !== "600" || s.transform !== "uppercase" || s.family !== '"Mozilla Text"' || s.lineHeight !== "24px") {
@@ -650,7 +765,7 @@ async function main() {
       })()`);
       if (state.heading !== "Our Clients.") throw new Error(`heading is "${state.heading}"`);
       if (state.cards !== 4) throw new Error(`expected 4 stat cards, found ${state.cards}`);
-      if (state.names[0] !== "50+" || state.roles[0] !== "Brands") throw new Error(`first stat ${state.names[0]} / ${state.roles[0]}`);
+      if (JSON.stringify(state.names) !== JSON.stringify(["10+", "30+", "100K+", "2024"]) || JSON.stringify(state.roles) !== JSON.stringify(["Brands", "Successful Projects", "Impressions Delivered", "Our Group Established"])) throw new Error(`stats ${JSON.stringify(state.names)} / ${JSON.stringify(state.roles)}`);
       if (state.bg !== "rgba(0, 0, 0, 0)") throw new Error(`card has a panel background: ${state.bg}`);
       if (state.padding !== "0px") throw new Error(`card padding changed: ${state.padding}`);
       if (state.nameSize !== "32px") throw new Error(`stat name ${state.nameSize}, expected the original inline 32px`);
@@ -796,7 +911,7 @@ async function main() {
     });
 
     // ---------- 4. Form validation ----------
-    await check("contact form: empty submit shows associated errors and sends no request", async () => {
+    await check("contact form: empty submit shows required-field errors (name, phone) and sends no request", async () => {
       await viewport(375, 667);
       await navigate(`${BASE}/#contact`);
       const state = await evaluate(`(() => {
@@ -804,17 +919,20 @@ async function main() {
         const before = performance.getEntriesByType("resource").length;
         form.querySelector('button[type="submit"]').click();
         const nameErr = document.getElementById("err-name").textContent;
+        const phoneErr = document.getElementById("err-phone").textContent;
         const emailErr = document.getElementById("err-email").textContent;
         const msgErr = document.getElementById("err-message").textContent;
         const invalid = document.getElementById("f-name").getAttribute("aria-invalid");
+        const phoneInvalid = document.getElementById("f-phone").getAttribute("aria-invalid");
         const status = document.querySelector("[data-form-status]").textContent;
-        return { nameErr, emailErr, msgErr, invalid, status, after: performance.getEntriesByType("resource").length - before };
+        return { nameErr, phoneErr, emailErr, msgErr, invalid, phoneInvalid, status, after: performance.getEntriesByType("resource").length - before };
       })()`);
-      if (!state.nameErr || !state.emailErr || !state.msgErr) throw new Error(`missing field errors ${JSON.stringify(state)}`);
-      if (state.invalid !== "true") throw new Error("aria-invalid not set");
+      if (!state.nameErr || !state.phoneErr) throw new Error(`missing required-field errors ${JSON.stringify(state)}`);
+      if (state.emailErr || state.msgErr) throw new Error(`optional fields must not error when empty ${JSON.stringify(state)}`);
+      if (state.invalid !== "true" || state.phoneInvalid !== "true") throw new Error("aria-invalid not set on required fields");
       if (!/check the highlighted fields/i.test(state.status)) throw new Error("status not announced");
       if (state.after !== 0) throw new Error("invalid form should not send a request");
-      return "errors associated, no network";
+      return "name+phone errors associated, optional fields clean, no network";
     });
 
     // ---------- 5. No-JS ----------
@@ -874,7 +992,7 @@ async function main() {
     });
 
     // ---------- 8. Service pages ----------
-    for (const url of ["/services/", "/services/seo/", "/cases/", "/cases/hypertech/", "/privacy/", "/terms/", "/404.html"]) {
+    for (const url of ["/services/", "/services/seo/", "/cases/", "/cases/the-good-pantry/", "/cases/hypertech/", "/privacy/", "/terms/", "/404.html"]) {
       await check(`page ${url}: renders with one h1 and no console errors`, async () => {
         await viewport(1440, 900);
         clearEvents();
@@ -904,12 +1022,40 @@ async function main() {
       });
     }
 
+    // Real work only: verify exclusions and category filtering.
+    await check("homepage CASES slider is removed", async () => {
+      await viewport(1440, 900);
+      await navigate(`${BASE}/`);
+      const state = await evaluate(`({ retired: !!document.querySelector("[data-cases-slider], #cases, .cases-slider"), clients: !!document.querySelector("#testimonials") })`);
+      if (state.retired || !state.clients) throw new Error(JSON.stringify(state));
+      return "slider absent, Our Clients preserved";
+    });
+    await check("Work portfolio and category filters", async () => {
+      await viewport(1440, 900);
+      await navigate(`${BASE}/cases/`);
+      const state = await evaluate(`(() => {
+        const visible=()=>[...document.querySelectorAll("[data-project-categories]:not([hidden])")].map(p=>p.id);
+        const results = {all:visible()};
+        for (const [name,key] of [["branding","branding"],["websites","websites"],["ui-ux","ui-ux"],["ui-ux","reset"]]) {
+          document.querySelector('[data-portfolio-filter="' + name + '"]').click();
+          results[key] = visible();
+        }
+        return {results, filterKeys:[...document.querySelectorAll("[data-portfolio-filter]")].map(b=>b.dataset.portfolioFilter), retired: !!document.querySelector(".explorations, [data-portfolio-carousel]"), link: document.querySelector("#the-good-pantry a").getAttribute("href")};
+      })()`);
+      const expected = {all:["dealdirect","woah","eventica","the-good-pantry"], branding:["woah","the-good-pantry"], websites:["dealdirect","woah"], "ui-ux":["eventica"], reset:["dealdirect","woah","eventica","the-good-pantry"]};
+      if (JSON.stringify(state.filterKeys) !== JSON.stringify(["websites","ui-ux","branding"]) || state.retired || state.link !== "/cases/the-good-pantry/" || JSON.stringify(state.results) !== JSON.stringify(expected)) throw new Error(JSON.stringify(state));
+      return "all filters and reset produce correct projects; retired showcase absent";
+    });
+
     // ---------- 8b. Screenshots of key pages (real waits, no virtual time) ----------
     for (const [name, url, width, height] of [
       ["services-1440x900", "/services/", 1440, 900],
       ["service-detail-1440x900", "/services/seo/", 1440, 900],
       ["service-detail-375x667", "/services/seo/", 375, 667],
       ["cases-1440x900", "/cases/", 1440, 900],
+      ["cases-768x1024", "/cases/", 768, 1024],
+      ["cases-390x844", "/cases/", 390, 844],
+      ["the-good-pantry-1440x900", "/cases/the-good-pantry/", 1440, 900],
       ["notfound-1440x900", "/404.html", 1440, 900],
     ]) {
       await check(`screenshot ${name}`, async () => {

@@ -1,6 +1,6 @@
 // Hero background: image with an animated sine-wave warp, masked by an angled
 // band, plus a soft "push" around the mouse.
-import { createGL, program, loadTexture, visibleLoop } from "./gl.js";
+import { createGL, program, loadTexture, visibleLoop } from "./gl.js?v=b907315d55";
 
 const SETTINGS = {
   amplitude: 0.521,

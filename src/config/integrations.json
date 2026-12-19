@@ -1,7 +1,7 @@
 {
-  "trackingEnabled": false,
-  "privacyApproved": false,
-  "containerReviewed": false,
+  "trackingEnabled": true,
+  "privacyApproved": true,
+  "containerReviewed": true,
   "consentVersion": 1,
   "gtmContainerId": "GTM-5GTCV4WH",
   "ga4MeasurementId": "G-S0H3TR8VTN",

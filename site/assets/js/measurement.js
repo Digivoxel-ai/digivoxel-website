@@ -6,7 +6,7 @@
 // - No event or click is replayed from before consent.
 // - Advertising consent is denied in every path.
 // The site never loads Clarity directly; GTM does, gated by dv_replay_allowed.
-import { initConsentUi } from "./consent-ui.js";
+import { initConsentUi } from "./consent-ui.js?v=a09e15e0f4";
 
 const readConfig = () => {
   const el = document.getElementById("dv-page");
@@ -154,20 +154,23 @@ export function initMeasurement() {
 
   if (preference.valid) applyConsent({ analytics: preference.analytics, replay: preference.replay, persist: false });
 
-  // Cross-tab and bfcache re-checks: never keep a stale opt-in.
-  window.addEventListener("storage", (event) => {
-    if (event.key !== core.STORAGE_KEY) return;
+  // Cross-tab and bfcache re-checks: never keep a stale opt-in or replay grant.
+  const syncConsent = () => {
     const next = readPreference();
     const nextAnalytics = Boolean(next.valid && next.analytics);
-    if (nextAnalytics === analyticsGranted) return;
-    if (!nextAnalytics) { if (!withdrawIfNeeded(false)) location.reload(); }
-    else location.reload();
+    const nextReplay = Boolean(next.valid && next.analytics && next.replay);
+    if (nextAnalytics === analyticsGranted && nextReplay === replayGranted) return;
+    if (!nextAnalytics && withdrawIfNeeded(false)) return;
+    // Reload so GTM and Clarity start or stop with the new consent state.
+    location.reload();
+  };
+  window.addEventListener("storage", (event) => {
+    if (event.key !== core.STORAGE_KEY) return;
+    syncConsent();
   });
   window.addEventListener("pageshow", (event) => {
     if (!event.persisted) return;
-    const next = readPreference();
-    const nextAnalytics = Boolean(next.valid && next.analytics);
-    if (nextAnalytics !== analyticsGranted) location.reload();
+    syncConsent();
   });
 
   // Categorical click events only. No URL, form value or personal data.

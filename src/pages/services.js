@@ -2,8 +2,11 @@
 // and the experience layer in src/content/service-experience.js.
 // Each detail page owns exactly one primary intent (see seo-targets.js).
 const { escapeHtml: e } = require("../lib/html");
-const { techSm, smallHeading } = require("../components/decor");
+const { techSm } = require("../components/decor");
 const EXPERIENCE = require("../content/service-experience");
+const DETAIL = require("../content/service-detail-content");
+const PORTFOLIO = require("../content/portfolio");
+const { img } = require("../lib/media");
 
 const HYDERABAD = { "@type": "City", name: "Hyderabad", containedInPlace: { "@type": "AdministrativeArea", name: "Telangana" } };
 const INDIA = { "@type": "Country", name: "India" };
@@ -36,42 +39,82 @@ function breadcrumbSchema(ORIGIN, path, items) {
 
 const enquiryHref = (slug) => `/?service=${encodeURIComponent(slug)}#contact`;
 
-// One shared example block whose composition changes with the service while
-// the content stays specific: split, steps, formats, audit, metrics or schedule.
+// Examples are illustrative deliverables, never campaign results.
+const arrow = '<svg class="svc-detail-arrow" width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M7 25 25 7M10 7h15v15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const sectionTitle = (id, title) => `<h2 class="svc-detail-title" id="${e(id)}">${e(title)}<span class="dot">.</span></h2>`;
+
 function exampleBlock(s) {
   const ex = s.experience.example;
   if (!ex) return "";
-  const items = ex.items.map(([label, text, href]) => `<div class="svc-example-item">
-        ${href ? `<a class="svc-example-label" href="${e(href)}">${e(label)} <span aria-hidden="true">→</span></a>` : `<span class="svc-example-label">${e(label)}</span>`}
-        <p>${e(text)}</p>
-      </div>`).join("");
-  return `<section class="svc-example svc-example--${e(ex.layout || "split")}" aria-labelledby="svc-example-title" data-reveal>
-    <div class="svc-example-head">
-      <span class="svc-example-tag">${e(ex.label || "Illustrative example")}</span>
-      <h2 id="svc-example-title">${e(ex.title)}</h2>
-      <p>${e(ex.note)}</p>
+  const layout = ex.layout || "split";
+  const steps = ["steps", "metrics", "schedule"].includes(layout);
+  const label = (title, href) => href
+    ? `<a class="svc-example-label" href="${e(href)}">${e(title)} <span aria-hidden="true">↗</span></a>`
+    : `<h3 class="svc-example-label">${e(title)}</h3>`;
+  const items = ex.items.map(([title, text, href]) => `<div class="svc-story-item">${label(title, href)}<p>${e(text)}</p></div>`).join("");
+  const audit = layout === "audit" ? `<div class="svc-audit-table" role="table" aria-label="Illustrative SEO audit">
+    <div class="svc-audit-row svc-audit-head" role="row"><span role="columnheader">Finding</span><span role="columnheader">Recommended action</span></div>
+    ${ex.items.map(([finding, action]) => `<div class="svc-audit-row" role="row"><span role="cell">${e(finding)}</span><span role="cell">${e(action)}</span></div>`).join("")}
+  </div>` : "";
+  const type = ex.type ? `<div class="svc-identity-board">
+    <div class="svc-specimen"><span class="svc-specimen-aa" aria-hidden="true">${e(ex.type[0])}</span><p>${e(ex.type[1])}</p></div>
+    <div class="svc-palette" role="group" aria-label="Illustrative colour palette">${ex.swatches.map((c, i) => `<div class="svc-palette-colour" style="--swatch:${e(c)};--swatch-ink:${i === 0 ? "#fff" : "#141414"}"><span>${e(c)}</span></div>`).join("")}</div>
+  </div>` : "";
+  const mix = s.detail.budgetMix ? `<div class="svc-budget-visual">
+    <p>Illustrative budget allocation</p>
+    <div class="svc-budget-bar" aria-hidden="true">${s.detail.budgetMix.map((item, i) => `<span class="svc-budget-segment svc-budget-segment--${i}" style="flex:${item.share}"></span>`).join("")}</div>
+    <div class="svc-budget-labels">${s.detail.budgetMix.map(item => `<span><strong>${item.share}%</strong> ${e(item.label)}</span>`).join("")}</div>
+  </div>` : "";
+  return `<section class="svc-detail-section svc-story svc-story--${e(layout)}" id="service-example" aria-labelledby="svc-example-title">
+    <div class="svc-detail-section-head">
+      <div>${sectionTitle("svc-example-title", "What the work looks like")}<p class="svc-story-kind">Illustrative example</p></div>
+      <div><h3 class="svc-story-heading">${e(ex.title)}</h3><p class="svc-detail-text">${e(ex.note)}</p></div>
     </div>
-    ${ex.swatches ? `<div class="svc-swatches" aria-hidden="true">${ex.swatches.map((c) => `<span style="background:${e(c)}"></span>`).join("")}</div>` : ""}
-    ${ex.type ? `<div class="svc-type" aria-hidden="true"><span class="svc-type-aa">${e(ex.type[0])}</span><span>${e(ex.type[1])}</span><strong>${e(ex.type[2])}</strong></div>` : ""}
-    <div class="svc-example-body">${items}</div>
-    ${ex.footer ? `<p class="svc-example-foot">${e(ex.footer)}</p>` : ""}
+    <div class="svc-story-board">
+      ${type}${mix}
+      ${audit || `<div class="svc-story-items${steps ? " svc-story-items--flow" : ""}" style="--columns:${ex.items.length}">${items}</div>`}
+      ${ex.footer ? `<p class="svc-story-note">${e(ex.footer)}</p>` : ""}
+    </div>
   </section>`;
 }
 
-function heroArt() {
-  return `<div class="svc-hero-art" aria-hidden="true">
-      <div class="svc-hero-aa">Aa</div>
-      <div class="svc-hero-meta">Mozilla Text · Inter Display</div>
-      <div class="svc-swatches"><span style="background:#0A0A0A"></span><span style="background:#FB4930"></span><span style="background:#F2F2F2"></span></div>
-      <div class="svc-hero-scale"><span>Logo</span><span>Type</span><span>Colour</span></div>
-    </div>`;
+function deliverablesBlock(s) {
+  return `<section class="svc-detail-section" id="what-you-receive" aria-labelledby="svc-deliverables-title">
+    <div class="svc-detail-section-head">
+      ${sectionTitle("svc-deliverables-title", "What you receive")}
+      <p class="svc-detail-text">The practical outputs your team can use after the engagement.</p>
+    </div>
+    <ul class="svc-deliverables">${s.covers.map((title, i) => `<li><h3>${e(title)}</h3><p>${e(s.detail.deliverables[i])}</p></li>`).join("")}</ul>
+    <p class="svc-detail-note">This is a typical engagement. Final scope, deliverables and fees are agreed in your written proposal.</p>
+  </section>`;
+}
+
+function processBlock(s) {
+  return `<section class="svc-detail-section" id="service-process" aria-labelledby="svc-process-title">
+    <div class="svc-detail-section-head">${sectionTitle("svc-process-title", "How the work runs")}</div>
+    <ol class="svc-detail-process">${s.approach.map(([name, description], i) => `<li><span class="svc-step-number">${String(i+1).padStart(2,"0")}</span><h3>${e(name)}</h3><p>${e(description)}</p></li>`).join("")}</ol>
+  </section>`;
+}
+
+function relatedWork(s) {
+  const projects = (s.detail.relatedWork || []).map(slug => PORTFOLIO.featured.find(project => project.slug === slug)).filter(project => project && project.slides && project.slides.length && (project.href || project.liveWebsite));
+  if (!projects.length) return "";
+  return `<section class="svc-detail-section" id="related-work" aria-labelledby="svc-work-title">
+    <div class="svc-detail-section-head">${sectionTitle("svc-work-title", "Related work")}<a class="svc-detail-inline-link" href="/cases/">View all work ${arrow}</a></div>
+    <div class="svc-work-grid${projects.length === 1 ? " svc-work-grid--single" : ""}">
+      ${projects.map(project => `<article class="svc-work-card"><a href="${e(project.href || project.liveWebsite)}"${!project.href ? ' target="_blank" rel="noopener noreferrer"' : ""}>
+        <figure class="svc-work-cover${project.slug === "the-good-pantry" ? " svc-work-cover--pantry" : ""}">${img({src: project.slides[0].image, alt: project.slides[0].alt})}</figure>
+        <div class="svc-work-meta"><div><h3>${e(project.title)}</h3><p>${e(project.meta)}</p></div>${arrow}</div>
+      </a></article>`).join("")}
+    </div>
+  </section>`;
 }
 
 module.exports = function servicesPages(ctx) {
   const { layout, services } = ctx;
   const ORIGIN = layout.ORIGIN;
   const routes = [];
-  const items = services.map((s) => ({ ...s, experience: EXPERIENCE[s.slug] || {} }));
+  const items = services.map((s) => ({ ...s, experience: EXPERIENCE[s.slug] || {}, detail: DETAIL[s.slug] || {} }));
   const groups = [
     { key: "brand", title: "Brand & Identity", intro: "Decide what you stand for, then make it visible.", list: items.filter((s) => s.experience.group === "brand") },
     { key: "marketing", title: "Marketing & Media", intro: "Reach the right people and measure what happens.", list: items.filter((s) => s.experience.group === "marketing") },
@@ -206,7 +249,7 @@ ${layout.scripts()}`,
     };
     const related = (s.related || []).map((slug) => items.find((o) => o.slug === slug)).filter(Boolean);
     const faqs = [...s.faq, ...(s.experience.extraFaq ? [s.experience.extraFaq] : [])];
-    const visual = s.slug === "visual-identity";
+    if (!s.detail.deliverables || s.detail.deliverables.length !== s.covers.length) throw new Error("Missing service deliverable descriptions: " + s.slug);
     routes.push({
       path,
       out: `services/${s.slug}/index.html`,
@@ -223,56 +266,44 @@ ${layout.scripts()}`,
 <body>
 ${layout.sprite}
 ${layout.header({ current: path })}
-<main id="main" class="page-top service-page">
+<main id="main" class="page-top service-page service-detail-v2">
   <div class="container">
     ${breadcrumb(ctx, crumbs)}
-    <header class="svc-hero${visual ? " svc-hero--visual" : ""}" data-reveal>
+    <header class="svc-hero svc-detail-hero">
       <div class="svc-hero-copy">
         ${group ? `<p class="svc-eyebrow">${e(group.title)}</p>` : ""}
         <h1 class="cases-title page-title page-title--service">${e(s.h1)}<span class="dot">.</span></h1>
         <p class="page-intro">${e(s.intro)}</p>
         <div class="svc-actions">
           <a class="btn" href="${enquiryHref(s.slug)}" data-track="cta" data-action="enquiry" data-placement="service">${techSm("tl a")}${techSm("tl b")}Discuss ${e(s.name)}</a>
-          <a class="svc-text-link" href="#what-you-receive">What you receive <span aria-hidden="true">→</span></a>
+          <a class="svc-text-link" href="#what-you-receive">What you receive <span aria-hidden="true">↓</span></a>
         </div>
         ${s.experience.forWho ? `<p class="svc-for"><strong>Who it’s for:</strong> ${e(s.experience.forWho)}</p>` : ""}
       </div>
-      ${visual ? heroArt() : ""}
+      <figure class="svc-detail-hero-art">${img({src:`/assets/img/services/${artFile(s.slug)}.webp`,alt:artAlt[s.slug],loading:"eager",fetchpriority:"high"})}</figure>
     </header>
+
+    ${deliverablesBlock(s)}
     ${exampleBlock(s)}
-    <div class="svc-body">
-      <section class="page-section" id="what-you-receive">
-        ${smallHeading("What you receive", "", 2)}
-        <ul class="check-list">${s.covers.map((c) => `<li>${e(c)}</li>`).join("")}</ul>
-        <p class="scope-note">This is a typical engagement. Final scope, deliverables and fees are agreed in your written proposal.</p>
-      </section>
-      <section class="page-section">
-        ${smallHeading("How the work runs", "", 2)}
-        <ol class="approach-list">${s.approach.map(([name, text]) => `<li><strong>${e(name)}.</strong> ${e(text)}</li>`).join("")}</ol>
-      </section>
-    </div>
-    <section class="page-section service-local">
-      ${smallHeading("Working with businesses in Hyderabad", "", 2)}
-      <p>${e(s.local)}</p>
+    ${relatedWork(s)}
+    ${processBlock(s)}
+
+    <section class="svc-detail-section svc-fit" aria-labelledby="svc-fit-heading">
+      <div>${sectionTitle("svc-fit-heading", "Is this right for you")}<p>${e(s.experience.when)}</p></div>
+      <div><h3>Working with businesses in Hyderabad</h3><p>${e(s.local)}</p></div>
     </section>
-    <aside class="service-inline-cta" data-reveal>
-      <p>Planning ${e(s.name.toLowerCase())} in Hyderabad?</p>
-      <a class="btn" href="${enquiryHref(s.slug)}" data-track="cta" data-action="enquiry" data-placement="service">${techSm("tl a")}${techSm("tl b")}Send the brief</a>
-    </aside>
-    <section class="page-section" id="service-faqs">
-      ${smallHeading("Questions", "", 2)}
+
+    <section class="svc-detail-section svc-detail-faq" id="service-faqs" aria-labelledby="svc-faq-title">
+      ${sectionTitle("svc-faq-title", "Questions, answered")}
       <div class="faq-list">
         ${faqs.map(([q, a]) => `<details><summary>${e(q)}</summary><p>${e(a)}</p></details>`).join("\n        ")}
       </div>
     </section>
-    ${related.length ? `<nav class="related-services" aria-label="Related services" data-reveal>
-      <span class="label">Related services</span>
-      ${related.map((o) => `<a href="/services/${e(o.slug)}/"><strong>${e(o.name)}</strong><span>${e(o.short)}</span></a>`).join("")}
-    </nav>` : ""}
-    <nav class="related-services related-services--all" aria-label="All services" data-reveal>
-      <span class="label">All services</span>
-      <a href="/services/"><strong>Services overview</strong><span>Compare all eight services in Hyderabad</span></a>
-    </nav>
+
+    ${related.length ? `<section class="svc-detail-section" aria-labelledby="svc-related-title">
+      <div class="svc-detail-section-head">${sectionTitle("svc-related-title", "Related services")}<a class="svc-detail-inline-link" href="/services/">All services ${arrow}</a></div>
+      <div class="svc-related-grid">${related.map(o => `<a class="svc-related-card" href="/services/${e(o.slug)}/"><div><h3>${e(o.name)}</h3><p>${e(o.short)}</p></div>${arrow}</a>`).join("")}</div>
+    </section>` : `<a class="svc-detail-inline-link" href="/services/">All services ${arrow}</a>`}
   </div>
   ${cta(ctx, `Talk to us about ${s.name}`, enquiryHref(s.slug))}
 </main>

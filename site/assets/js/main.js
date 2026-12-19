@@ -1,6 +1,6 @@
 // DIGIVOXEL - site behaviour. Effects are loaded only on pages that use them.
 import { initCursor } from "./cursor.js?v=4fc18afb2c";
-import { initMeasurement } from "./measurement.js?v=22229a53dd";
+import { initMeasurement } from "./measurement.js?v=5e0e4836b8";
 import { initAboutTimeline } from "./about-timeline.js?v=73bf3ebfcf";
 
 window.__dvMainLoaded = true;

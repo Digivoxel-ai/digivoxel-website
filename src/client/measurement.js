@@ -137,19 +137,32 @@ export function initMeasurement() {
     return false;
   }
 
+  // Persist the new choice synchronously BEFORE any reload. The previous
+  // withdrawal path reloaded first (to stop GTM/Clarity) and returned early,
+  // so turning analytics OFF while GTM was loaded never reached storage and
+  // the reload restored the stale ON preference.
+  const saveConsent = ({ analytics, replay }) => {
+    const wasAnalytics = analyticsGranted;
+    const wasReplay = replayGranted;
+    const wasLoaded = gtmLoaded;
+    applyConsent({ analytics, replay });
+    // Only reload into the new state if the write actually landed; if storage
+    // failed, keep the in-memory (possibly denied) state for this visit
+    // rather than reloading back into a stale grant.
+    const persisted = readPreference();
+    const persistedOk = persisted.valid && persisted.analytics === analyticsGranted && persisted.replay === replayGranted;
+    if (wasAnalytics && !analyticsGranted) clearAnalyticsCookies();
+    if (persistedOk && wasLoaded && (analyticsGranted !== wasAnalytics || replayGranted !== wasReplay)) location.reload();
+  };
+
   const ui = initConsentUi({
     core,
     trackingActive,
     replayConfigured,
     decision: core.decide({ preference, trackingActive, replayConfigured }),
-    onAccept: () => { applyConsent({ analytics: true, replay: replayConfigured }); },
-    onReject: () => { withdrawIfNeeded(false); applyConsent({ analytics: false, replay: false }); },
-    onSave: ({ analytics, replay }) => {
-      if (withdrawIfNeeded(analytics)) return;
-      const changedAfterLoad = gtmLoaded && (analytics !== analyticsGranted || replay !== replayGranted);
-      applyConsent({ analytics, replay });
-      if (changedAfterLoad) location.reload();
-    },
+    onAccept: () => saveConsent({ analytics: true, replay: replayConfigured }),
+    onReject: () => saveConsent({ analytics: false, replay: false }),
+    onSave: (prefs) => saveConsent(prefs),
   });
 
   if (preference.valid) applyConsent({ analytics: preference.analytics, replay: preference.replay, persist: false });

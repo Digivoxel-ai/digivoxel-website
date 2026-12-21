@@ -90,6 +90,7 @@ export function initMeasurement() {
   function loadGtm() {
     if (gtmLoaded || !trackingActive || !analyticsGranted || !config.gtm) return;
     gtmLoaded = true;
+    dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
     dataLayer.push({
       event: "dv_measurement_ready",
       dv_ga4_id: config.ga4 || "",

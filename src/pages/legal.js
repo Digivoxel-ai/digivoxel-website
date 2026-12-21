@@ -27,7 +27,7 @@ ${layout.header({ current: "/privacy/" })}
     <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><span aria-current="page">Privacy Policy</span></li></ol></nav>
     <h1 class="cases-title page-title" data-reveal>Privacy Policy<span class="dot">.</span></h1>
     <div class="prose" data-reveal>
-      <p class="updated">Last updated: ${UPDATED}</p>
+      <p class="updated">Last updated: 21 December 2026</p>
       <p>This Privacy Policy explains how Anaganaga DIGIVOXEL ("DIGIVOXEL", "we", "us") handles personal information when you visit digivoxel.in (the "Site") or contact us.</p>
       <h2>Information we collect</h2>
       <ul>
@@ -35,7 +35,7 @@ ${layout.header({ current: "/privacy/" })}
         <li><strong>Your cookie choice.</strong> Your browser stores your preference (analytics and replay on or off) in local storage. This is necessary to remember your choice and contains no tracking identifier.</li>
         <li><strong>Technical information.</strong> Our hosting provider automatically records basic server logs (for example IP address, browser type and the pages requested) to keep the Site secure and working.</li>
       </ul>
-      <p>Optional analytics and session replay are <strong>not active</strong> on the Site at present. If they are ever enabled, they will run only after you agree, and this policy will be updated before that happens.</p>
+      <p>We use Google Analytics 4 to understand how visitors use the Site. Analytics runs only after you agree through the cookie preferences, and you can change your choice at any time. Google receives information about visits, such as page views. If session replay is enabled, it will run only after you agree, and this policy will be updated before that happens.</p>
       <h2>How we use it</h2>
       <ul>
         <li>To reply to your enquiry and discuss a potential project.</li>

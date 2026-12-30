@@ -42,11 +42,12 @@ function splitMarkdownSections(markdown, sourceName) {
 function buildKnowledgeIndex({ rootDir, business, services, cases }) {
   const docs = [];
 
-  // 1. Auto-index approved services from src/content/services.js
+  // 1. Auto-index approved services from src/content/services.js (with structured covers, approach & faq)
   for (const s of services || []) {
     const faqText = (s.faq || []).map(([q, a]) => `${q} ${a}`).join(" ");
     const coversText = (s.covers || []).join(", ");
-    const text = `${s.short || ""} ${s.intro || ""} Covers: ${coversText}. ${s.local || ""} ${faqText}`.trim();
+    const approachSteps = (s.approach || []).map(([step, desc]) => `${step}: ${desc}`);
+    const text = `${s.short || ""} ${s.intro || ""} Covers: ${coversText}. ${approachSteps.join(" ")} ${s.local || ""} ${faqText}`.trim();
     docs.push({
       id: `svc-${s.slug}`,
       category: "service",
@@ -57,33 +58,82 @@ function buildKnowledgeIndex({ rootDir, business, services, cases }) {
       keywords: [s.name.toLowerCase(), s.slug, s.primaryKeyword || "", ...(s.covers || [])],
       text,
       covers: s.covers || [],
+      approach: approachSteps,
+      faq: (s.faq || []).map(([q, a]) => ({ q, a })),
       short: s.short || "",
+      intro: s.intro || "",
     });
   }
 
-  // 2. Auto-index approved portfolio case studies from src/content/cases.json
+  // 2. Auto-index approved portfolio case studies from src/content/cases.json & approved featured work
   for (const c of cases || []) {
     docs.push({
       id: `case-${c.slug}`,
       category: "portfolio",
       title: `${c.name} (${c.type})`,
+      name: c.name,
+      type: c.type,
       slug: c.slug,
       route: `/cases/${c.slug}/`,
       section: "cases",
       keywords: [c.name.toLowerCase(), c.type.toLowerCase(), ...(c.metrics || []).map((m) => m.toLowerCase())],
       text: `${c.short || ""} ${c.description || ""} Deliverables: ${(c.metrics || []).join(", ")}.`.trim(),
+      metrics: c.metrics || [],
       short: c.short || "",
     });
   }
 
-  // 3. Auto-index business contact info
+  try {
+    const portfolioPath = path.join(rootDir, "src", "content", "portfolio.js");
+    if (fs.existsSync(portfolioPath)) {
+      const portfolio = require(portfolioPath);
+      for (const item of portfolio.featured || []) {
+        if (!item.publicationApproved) continue;
+        docs.push({
+          id: `feat-${item.slug}`,
+          category: "portfolio",
+          title: `${item.title} (${item.category || item.industry || "Featured"})`,
+          name: item.title,
+          slug: item.slug,
+          route: "/cases/",
+          section: "cases",
+          keywords: [item.title.toLowerCase(), (item.industry || "").toLowerCase(), (item.serviceLabel || "").toLowerCase()],
+          text: item.description || "",
+          short: item.description || "",
+        });
+      }
+    }
+  } catch {}
+
+  // 3. Auto-index working process & industries served
+  docs.push({
+    id: "biz-process",
+    category: "process",
+    title: "How DIGIVOXEL Works (4-Step Process)",
+    route: "/#process",
+    section: "process",
+    keywords: ["process", "methodology", "workflow", "how we work", "discover", "strategize", "execute", "optimize"],
+    text: "Our working process follows 4 clear steps: 01 Discover (deep dive into brand, market, audience, and competitors), 02 Strategize (roadmap of channels, budget, messaging, and milestones), 03 Execute (designers, strategists, and media buyers launch with precision), and 04 Optimize (track metrics, cut what underperforms, scale what works).",
+  });
+
+  docs.push({
+    id: "biz-industries",
+    category: "industries",
+    title: "Industries & Clients DIGIVOXEL Serves",
+    route: "/about/",
+    section: "ab-story",
+    keywords: ["industries", "clients", "startups", "ecommerce", "d2c", "local business", "b2b", "saas", "service"],
+    text: "DIGIVOXEL partners with 50+ brands across India, including startups, D2C and ecommerce brands, service businesses, tech platforms, and local Hyderabad enterprises.",
+  });
+
+  // 4. Auto-index business contact info
   docs.push({
     id: "biz-contact",
     category: "contact",
     title: `${business.tradeName} Contact Details`,
     route: "/#contact",
     section: "contact",
-    keywords: ["contact", "email", "phone", "hyderabad", "india", "ist", "address"],
+    keywords: ["contact", "email", "phone", "hyderabad", "india", "ist", "address", "call", "reach"],
     text: `${business.legalName} (${business.tradeName}) is based in ${business.location.label} (${business.location.timeZone}). Email: ${business.email}. Phone: ${business.phone}.`,
   });
 

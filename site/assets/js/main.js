@@ -258,6 +258,102 @@ if (form) {
   const requestedService = new URLSearchParams(location.search).get("service");
   const serviceField = form.querySelector("#f-service");
   if (requestedService && serviceField && [...serviceField.options].some((o) => o.value === requestedService)) serviceField.value = requestedService;
+  if (serviceField) {
+    const wrap = serviceField.closest(".field--service");
+    if (wrap) {
+      serviceField.classList.add("dv-native-select-hidden");
+      serviceField.tabIndex = -1;
+      const custom = document.createElement("div");
+      custom.className = "dv-select";
+      const trigger = document.createElement("button");
+      trigger.type = "button";
+      trigger.className = "dv-select-trigger";
+      trigger.setAttribute("aria-haspopup", "listbox");
+      trigger.setAttribute("aria-expanded", "false");
+      const labelSpan = document.createElement("span");
+      labelSpan.className = "dv-select-label";
+      const chevron = document.createElement("span");
+      chevron.className = "dv-select-chevron";
+      chevron.setAttribute("aria-hidden", "true");
+      chevron.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`;
+      trigger.append(labelSpan, chevron);
+
+      const menu = document.createElement("div");
+      menu.className = "dv-select-menu";
+      menu.setAttribute("role", "listbox");
+
+      const syncSelected = () => {
+        const current = serviceField.options[serviceField.selectedIndex] || serviceField.options[0];
+        labelSpan.textContent = current ? current.textContent : "What can we help with?";
+        trigger.classList.toggle("is-placeholder", !serviceField.value);
+        menu.querySelectorAll(".dv-select-option").forEach((optEl) => {
+          const active = optEl.dataset.value === serviceField.value;
+          optEl.classList.toggle("is-selected", active);
+          optEl.setAttribute("aria-selected", active ? "true" : "false");
+        });
+      };
+
+      [...serviceField.options].forEach((opt) => {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "dv-select-option";
+        item.dataset.value = opt.value;
+        item.setAttribute("role", "option");
+        item.innerHTML = `<span>${opt.textContent}</span><span class="dv-select-check" aria-hidden="true">✓</span>`;
+        item.addEventListener("click", () => {
+          serviceField.value = opt.value;
+          serviceField.dispatchEvent(new Event("change", { bubbles: true }));
+          syncSelected();
+          closeMenu();
+          trigger.focus();
+        });
+        menu.appendChild(item);
+      });
+
+      const openMenu = () => {
+        custom.classList.add("is-open");
+        wrap.classList.add("is-dropdown-open");
+        trigger.setAttribute("aria-expanded", "true");
+      };
+      const closeMenu = () => {
+        custom.classList.remove("is-open");
+        wrap.classList.remove("is-dropdown-open");
+        trigger.setAttribute("aria-expanded", "false");
+      };
+
+      trigger.addEventListener("click", () => {
+        if (custom.classList.contains("is-open")) closeMenu();
+        else openMenu();
+      });
+      trigger.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeMenu();
+        else if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openMenu();
+          const firstOpt = menu.querySelector(".dv-select-option");
+          if (firstOpt) firstOpt.focus();
+        }
+      });
+      menu.addEventListener("keydown", (e) => {
+        const opts = [...menu.querySelectorAll(".dv-select-option")];
+        const idx = opts.indexOf(document.activeElement);
+        if (e.key === "Escape") { closeMenu(); trigger.focus(); }
+        else if (e.key === "ArrowDown") { e.preventDefault(); opts[(idx + 1) % opts.length]?.focus(); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); opts[(idx - 1 + opts.length) % opts.length]?.focus(); }
+      });
+      menu.addEventListener("wheel", (e) => {
+        e.stopPropagation();
+      }, { passive: true });
+      document.addEventListener("click", (e) => {
+        if (!custom.contains(e.target)) closeMenu();
+      });
+      form.addEventListener("reset", () => setTimeout(syncSelected, 0));
+
+      custom.append(trigger, menu);
+      serviceField.insertAdjacentElement("afterend", custom);
+      syncSelected();
+    }
+  }
   form.noValidate = true; // JS provides richer errors; without JS the browser validates natively
   const status = $("[data-form-status]", form);
   const submit = form.querySelector('button[type="submit"]');
@@ -269,14 +365,42 @@ if (form) {
     if (input && input.setAttribute) input.setAttribute("aria-invalid", message ? "true" : "false");
   };
   const clearErrors = () => fields.forEach((name) => setError(name, ""));
+  const nameField = form.elements.name;
+  const phoneField = form.elements.phone;
+  const msgField = form.elements.message;
+  if (nameField) {
+    nameField.addEventListener("input", () => {
+      const cleaned = nameField.value.replace(/[^A-Za-z\s]/g, "");
+      if (cleaned !== nameField.value) nameField.value = cleaned;
+    });
+  }
+  if (phoneField) {
+    phoneField.addEventListener("input", () => {
+      const cleaned = phoneField.value.replace(/\D+/g, "");
+      if (cleaned !== phoneField.value) phoneField.value = cleaned;
+    });
+  }
+  if (msgField) {
+    const autoSizeMsg = () => {
+      msgField.style.height = "auto";
+      msgField.style.height = `${Math.max(44, msgField.scrollHeight)}px`;
+    };
+    msgField.addEventListener("input", autoSizeMsg);
+  }
   const validate = () => {
     const data = new FormData(form);
     const errors = {};
-    if (!String(data.get("name") || "").trim()) errors.name = "Please enter your name.";
+    const nameVal = String(data.get("name") || "").trim();
+    if (!nameVal) errors.name = "Please enter your name.";
+    else if (!/^[A-Za-z\s]+$/.test(nameVal)) errors.name = "Name must contain letters only.";
     const email = String(data.get("email") || "").trim();
     if (!email) errors.email = "Please enter your email address.";
     else if (!/^[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+$/.test(email)) errors.email = "Please enter a valid email address.";
-    if (!String(data.get("message") || "").trim()) errors.message = "Please tell us about your project.";
+    const phone = String(data.get("phone") || "").trim();
+    if (phone && !/^\d{7,15}$/.test(phone)) errors.phone = "Phone number must contain numbers only (7-15 digits).";
+    const msgVal = String(data.get("message") || "").trim();
+    if (!msgVal) errors.message = "Please tell us about your project.";
+    else if (msgVal.length > 1000) errors.message = "Message must be 1000 characters or fewer.";
     const link = String(data.get("link") || "").trim();
     if (link && !/^https?:\/\/\S+$/i.test(link)) errors.link = "Use a full https:// link, or leave this empty.";
     return errors;

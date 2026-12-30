@@ -12,9 +12,9 @@ function form({ business, services }) {
         </div>`;
   return `<form class="contact-form two-col" data-contact-form action="/contact.php" method="post">
       <div class="contact-grid">
-        ${field({ id: "f-name", name: "name", label: "Name", required: true, autocomplete: "name", placeholder: "Your name", maxlength: 100, mod: "field--name" })}
+        ${field({ id: "f-name", name: "name", label: "Name", required: true, autocomplete: "name", placeholder: "Your name", maxlength: 100, extra: ' pattern="[A-Za-z ]+" title="Letters only"', mod: "field--name" })}
         ${field({ id: "f-email", name: "email", label: "Email", type: "email", required: true, autocomplete: "email", placeholder: "you@company.com", maxlength: 254, mod: "field--email" })}
-        ${field({ id: "f-phone", name: "phone", label: "Phone", type: "tel", autocomplete: "tel", placeholder: "+91 ...", maxlength: 30, mod: "field--phone" })}
+        ${field({ id: "f-phone", name: "phone", label: "Phone", type: "tel", autocomplete: "tel", placeholder: "Your phone number", maxlength: 15, extra: ' inputmode="numeric" pattern="[0-9]+" title="Numbers only"', mod: "field--phone" })}
         ${field({ id: "f-link", name: "link", label: "Website or social link", type: "url", autocomplete: "url", placeholder: "https://", maxlength: 300, mod: "field--website" })}
         <div class="field field--service" data-reveal>
           <label for="f-service">Service <span class="opt">(optional)</span></label>
@@ -26,7 +26,7 @@ function form({ business, services }) {
         </div>
         <div class="field field--message" data-reveal>
           <label for="f-msg">Message <span class="req" aria-hidden="true">*</span></label>
-          <textarea id="f-msg" name="message" placeholder="Tell us about your project" required maxlength="4000" aria-describedby="err-message"></textarea>
+          <textarea id="f-msg" name="message" rows="1" placeholder="Tell us about your project" required maxlength="1000" aria-describedby="err-message"></textarea>
           <p class="field-error" id="err-message" data-error-for="message"></p>
         </div>
       </div>

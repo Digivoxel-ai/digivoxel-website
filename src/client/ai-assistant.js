@@ -12,6 +12,13 @@
     "Explore your services",
     "Show me your projects",
     "Explain your working process",
+    "What makes DIGIVOXEL different?",
+    "Who is the founder?",
+    "What are your achievements?",
+    "What is your mission and vision?",
+    "Do you work with startups?",
+    "What is your pricing?",
+    "What is your privacy policy?",
     "Contact your team",
   ];
 
@@ -26,6 +33,7 @@
     process: { path: "/", selector: "#process", label: "How We Work" },
     cases: { path: "/", selector: "#cases", label: "Selected Work" },
     "cases-hub": { path: "/cases/", selector: "main", label: "Portfolio" },
+    privacy: { path: "/privacy/", selector: "main", label: "Privacy Policy" },
     contact: { path: "/", selector: "#contact", label: "Contact" },
   };
 
@@ -66,10 +74,13 @@
     "a", "an", "and", "are", "as", "at", "be", "by", "for", "from", "has", "have",
     "how", "in", "is", "it", "of", "on", "or", "that", "the", "this", "to", "was",
     "we", "what", "when", "where", "which", "who", "why", "with", "you", "your",
-    "me", "tell", "can", "about", "explain", "show", "do", "does", "please",
+    "me", "my", "tell", "can", "could", "would", "about", "explain", "show",
+    "give", "do", "does", "did", "please", "today", "write", "any", "some", "all", "more",
   ]);
 
   let kbIndex = null;
+  let voiceMap = null;
+  let currentBotAudio = null;
   let state = loadState();
   let recognition = null;
   let isListening = false;
@@ -90,6 +101,10 @@
           tourPaused: Boolean(parsed.tourPaused),
           tourStep: Number.isInteger(parsed.tourStep) ? parsed.tourStep : 0,
           pendingNav: parsed.pendingNav || null,
+          pendingSpeech: typeof parsed.pendingSpeech === "string" ? parsed.pendingSpeech : "",
+          context: parsed.context && typeof parsed.context === "object"
+            ? parsed.context
+            : { lastTopic: null, lastCategory: null, lastEntities: [], lastDocId: null },
         };
       }
     } catch {}
@@ -104,6 +119,8 @@
       tourPaused: false,
       tourStep: 0,
       pendingNav: null,
+      pendingSpeech: "",
+      context: { lastTopic: null, lastCategory: null, lastEntities: [], lastDocId: null },
     };
   }
 
@@ -122,17 +139,30 @@
   }
 
   async function ensureKB() {
-    if (kbIndex) return kbIndex;
+    if (kbIndex && voiceMap) return kbIndex;
     try {
-      const res = await fetch("/assets/data/knowledge-index.json");
-      if (res.ok) kbIndex = await res.json();
+      const [kbRes, vmRes] = await Promise.all([
+        kbIndex ? Promise.resolve(null) : fetch("/assets/data/knowledge-index.json"),
+        voiceMap ? Promise.resolve(null) : fetch("/assets/data/ai-voice-map.json"),
+      ]);
+      if (kbRes && kbRes.ok) kbIndex = await kbRes.json();
+      if (vmRes && vmRes.ok) voiceMap = await vmRes.json();
     } catch {}
     return kbIndex;
   }
 
+  async function clipKeyForText(text) {
+    return String(text || "").replace(/\s+/g, " ").trim().toLowerCase();
+  }
+
   function conciseText(text, maxSentences = 2) {
-    const clean = String(text || "").replace(/\s+/g, " ").trim();
-    const parts = clean.match(/[^.!?]+[.!?]+/g);
+    const clean = String(text || "")
+      .replace(/\*\*([^*]+)\*\*/g, "$1")
+      .replace(/__([^_]+)__/g, "$1")
+      .replace(/`([^`]+)`/g, "$1")
+      .replace(/\s+/g, " ")
+      .trim();
+    const parts = clean.split(/(?<=[.!?])\s+(?=[A-Z0-9"'])/);
     if (!parts || parts.length <= maxSentences) return clean;
     return parts.slice(0, maxSentences).join(" ").trim();
   }
@@ -167,26 +197,140 @@
     });
 
     return scored
-      .filter((s) => s.matched >= 1 && s.score >= 1.85)
+      .filter((s) => (tokens.length >= 2 ? s.matched >= 2 && s.score >= 3.6 : s.matched >= 1 && s.score >= 3.2))
       .sort((a, b2) => b2.score - a.score)
       .slice(0, topK);
   }
 
-  function stopSpeaking() {
+  function isVoiceEnabled() {
+    if (window.__dvVoice && typeof window.__dvVoice.isEnabled === "function") {
+      return window.__dvVoice.isEnabled();
+    }
+    return !state.muted;
+  }
+
+  function humanizeForSpeech(text) {
+    return String(text || "")
+      .replace(/\bDIGIVOXEL\b/g, "Digivoxel")
+      .replace(/\bDigiVoxel\b/g, "Digivoxel")
+      .replace(/\bANAGANAGA\b/g, "Anaganaga")
+      .replace(/\bUI\/UX\b/gi, "user interface and user experience")
+      .replace(/\b(\d+)M\+/gi, "$1 million plus")
+      .replace(/\b(\d+)\+/g, "$1 plus")
+      .replace(/\b0([1-9])\s+/g, "$1, ")
+      .replace(/\b([1-9])\)\s*/g, "$1, ")
+      .replace(/[—–]/g, ", ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  let cachedVoice = null;
+  function pickPleasantVoice() {
+    if (!("speechSynthesis" in window)) return null;
+    const voices = window.speechSynthesis.getVoices() || [];
+    if (!voices.length) return cachedVoice;
+    const enVoices = voices.filter((v) => /^en/i.test(v.lang));
+    const pool = enVoices.length ? enVoices : voices;
+    const scoreVoice = (v) => {
+      const n = (v.name || "").toLowerCase();
+      let s = 0;
+      if (/online.*natural|neural/i.test(n)) s += 100;
+      else if (/natural/i.test(n)) s += 80;
+      if (/google/i.test(n)) s += 65;
+      if (/aria|jenny|neerja|samantha|ava|allison|google uk english female/i.test(n)) s += 40;
+      if (/en-in|en_in/i.test(v.lang)) s += 12;
+      else if (/en-us|en-gb/i.test(v.lang)) s += 8;
+      if (/david|mark|zira|george|hazel/i.test(n) && !/natural|online/i.test(n)) s -= 30;
+      return s;
+    };
+    const sorted = [...pool].sort((a, b) => scoreVoice(b) - scoreVoice(a));
+    cachedVoice = sorted[0] || null;
+    return cachedVoice;
+  }
+
+  if ("speechSynthesis" in window) {
     try {
-      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      pickPleasantVoice();
+      window.speechSynthesis.addEventListener("voiceschanged", pickPleasantVoice);
     } catch {}
   }
 
-  function speakText(text) {
-    if (state.muted || !("speechSynthesis" in window)) return;
-    stopSpeaking();
+  function setVoiceBarState(mode, labelText) {
+    if (!ui.voiceBar || !ui.voiceBarText) return;
+    ui.voiceBar.classList.remove("is-speaking", "is-listening");
+    if (mode === "speaking") {
+      ui.voiceBar.classList.add("is-speaking");
+      ui.voiceBarText.textContent = labelText || "DIGIVOXEL AI is speaking...";
+    } else if (mode === "listening") {
+      ui.voiceBar.classList.add("is-listening");
+      ui.voiceBarText.textContent = labelText || "Listening... speak now";
+    }
+  }
+
+  function stopSpeaking() {
     try {
-      const utt = new SpeechSynthesisUtterance(text);
-      utt.rate = 1.02;
-      utt.pitch = 1.0;
+      if (currentBotAudio) {
+        currentBotAudio.pause();
+        currentBotAudio.currentTime = 0;
+        currentBotAudio = null;
+      }
+      if (window.__dvVoice && typeof window.__dvVoice.stop === "function") {
+        window.__dvVoice.stop();
+      }
+      if ("speechSynthesis" in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
+        window.speechSynthesis.cancel();
+      }
+    } catch {}
+    if (!isListening) setVoiceBarState("idle", "");
+  }
+
+  function speakWithTTS(text) {
+    if (!isVoiceEnabled() || !text || !("speechSynthesis" in window)) return;
+    try {
+      if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+      const spoken = humanizeForSpeech(text);
+      const utt = new SpeechSynthesisUtterance(spoken);
+      const voice = pickPleasantVoice();
+      if (voice) utt.voice = voice;
+      utt.rate = 0.96;
+      utt.pitch = 1.04;
+      utt.volume = 0.96;
+      utt.onstart = () => setVoiceBarState("speaking", "DIGIVOXEL AI is speaking...");
+      utt.onend = () => { if (!isListening) setVoiceBarState("idle", ""); };
+      utt.onerror = () => { if (!isListening) setVoiceBarState("idle", ""); };
+      setVoiceBarState("speaking", "DIGIVOXEL AI is speaking...");
       window.speechSynthesis.speak(utt);
     } catch {}
+  }
+
+  async function speakText(text) {
+    if (!isVoiceEnabled() || !text) return;
+    stopSpeaking();
+    try {
+      if (!voiceMap) await ensureKB();
+      if (voiceMap) {
+        const key = await clipKeyForText(text);
+        const url = key ? voiceMap[key] : "";
+        if (url) {
+          const audio = new Audio(url);
+          currentBotAudio = audio;
+          audio.volume = 0.96;
+          audio.onplay = () => setVoiceBarState("speaking", "DIGIVOXEL AI is speaking...");
+          audio.onended = () => {
+            if (currentBotAudio === audio) currentBotAudio = null;
+            if (!isListening) setVoiceBarState("idle", "");
+          };
+          audio.onerror = () => {
+            if (currentBotAudio === audio) currentBotAudio = null;
+            speakWithTTS(text);
+          };
+          setVoiceBarState("speaking", "DIGIVOXEL AI is speaking...");
+          await audio.play();
+          return;
+        }
+      }
+    } catch {}
+    speakWithTTS(text);
   }
 
   function clearSpotlight() {
@@ -203,8 +347,11 @@
     if (currentPath !== targetPath && !(targetPath === "/" && location.pathname === "/")) {
       state.pendingNav = { selector, navKey };
       saveState();
-      location.href = targetPath + (selector.startsWith("#") ? selector : "");
-      return;
+      const nextUrl = targetPath + (selector.startsWith("#") ? selector : "");
+      setTimeout(() => {
+        location.href = nextUrl;
+      }, 40);
+      return true;
     }
 
     const el = document.querySelector(selector);
@@ -237,9 +384,116 @@
     } catch {}
   }
 
+  const SERVICE_LIST = [
+    { slug: "brand-strategy", name: "Brand Strategy" },
+    { slug: "visual-identity", name: "Visual Identity" },
+    { slug: "digital-marketing", name: "Digital Marketing" },
+    { slug: "performance-marketing", name: "Performance Ads" },
+    { slug: "social-media-marketing", name: "Social Media" },
+    { slug: "seo", name: "SEO & Growth" },
+    { slug: "media-planning", name: "Media Planning" },
+  ];
+
+  function getDocByIdOrSlug(idOrSlug) {
+    if (!kbIndex || !Array.isArray(kbIndex.docs) || !idOrSlug) return null;
+    return (
+      kbIndex.docs.find((d) => d.id === idOrSlug || d.slug === idOrSlug || `svc-${d.slug}` === idOrSlug || `case-${d.slug}` === idOrSlug) ||
+      null
+    );
+  }
+
+  function formatServiceReply(doc, low) {
+    if (!doc) return "";
+    if (low.includes("include") || low.includes("deliverable") || low.includes("cover")) {
+      const items = (doc.covers || []).slice(0, 5).join(", ");
+      return items
+        ? `Certainly! Our ${doc.title} service covers ${items}. Would you like to know how we get started?`
+        : `${doc.title}: ${conciseText(doc.intro || doc.text, 2)}`;
+    }
+    if (low.includes("approach") || low.includes("process") || low.includes("how")) {
+      const steps = (doc.approach || []).slice(0, 2).join(" ");
+      return steps
+        ? `Here's how we approach ${doc.title}: ${steps}`
+        : `${doc.title}: ${conciseText(doc.intro || doc.text, 2)}`;
+    }
+    return `Certainly! ${doc.title} is all about ${conciseText(doc.short || doc.intro || doc.text, 2)} ${(doc.covers && doc.covers.length) ? `It includes ${doc.covers.slice(0, 3).join(", ")}.` : ""}`.trim();
+  }
+
+  function resolveOrdinalIndex(low, total) {
+    if (!total) return -1;
+    const words = [
+      ["first", "1st", "one", "number 1", "option 1"],
+      ["second", "2nd", "two", "number 2", "option 2"],
+      ["third", "3rd", "three", "number 3", "option 3"],
+      ["fourth", "4th", "four", "number 4", "option 4"],
+      ["fifth", "5th", "five", "number 5", "option 5"],
+      ["sixth", "6th", "six", "number 6", "option 6"],
+      ["seventh", "7th", "seven", "number 7", "option 7"],
+    ];
+    for (let i = 0; i < words.length && i < total; i += 1) {
+      if (words[i].some((w) => new RegExp(`\\b${w}\\b`, "i").test(low))) return i;
+    }
+    if (/\blast(\s+one)?\b/i.test(low)) return total - 1;
+    return -1;
+  }
+
+  function resolveFollowUp(low) {
+    const ctx = state.context || {};
+    const entities = Array.isArray(ctx.lastEntities) ? ctx.lastEntities : [];
+
+    // 1. Ordinal follow-up ("explain the first one", "tell me about the 2nd one")
+    const ordIdx = resolveOrdinalIndex(low, entities.length);
+    if (ordIdx >= 0 && entities[ordIdx]) {
+      const target = entities[ordIdx];
+      const doc = getDocByIdOrSlug(target.slug || target.id);
+      const navKey = target.navKey || (doc && doc.category === "service" ? `svc-${doc.slug}` : doc && doc.category === "portfolio" ? `case-${doc.slug}` : null);
+      if (doc && navKey) {
+        NAV_WHITELIST[navKey] = { path: doc.route, selector: "main", label: doc.title };
+        executeControlledNav(navKey);
+      }
+      state.context = {
+        lastTopic: doc ? doc.title : target.name,
+        lastCategory: doc ? doc.category : ctx.lastCategory,
+        lastEntities: entities,
+        lastDocId: doc ? doc.id : null,
+      };
+      saveState();
+      if (doc && doc.category === "service") {
+        return { text: formatServiceReply(doc, low), navKey, confidence: 0.96 };
+      }
+      if (doc) {
+        return { text: `Sure! ${doc.title}: ${conciseText(doc.text, 2)}`, navKey, confidence: 0.94 };
+      }
+    }
+
+    // 2. Pronoun / elaboration follow-up ("tell me more", "what does it include?", "explain that")
+    const isFollowUpPhrase =
+      /\b(tell me more|more about (it|that|this)|explain (it|that|this)|what does it include|what's included|deliverables|how does (it|that) work|elaborate|more details)\b/i.test(low);
+    if (isFollowUpPhrase && ctx.lastDocId) {
+      const doc = getDocByIdOrSlug(ctx.lastDocId);
+      if (doc) {
+        const navKey = doc.category === "service" ? `svc-${doc.slug}` : doc.category === "portfolio" ? `case-${doc.slug}` : null;
+        if (doc.category === "service") {
+          return { text: formatServiceReply(doc, low), navKey, confidence: 0.92 };
+        }
+        return { text: `Here's a closer look at ${doc.title}: ${conciseText(doc.text, 3)}`, navKey, confidence: 0.9 };
+      }
+    }
+    return null;
+  }
+
   function detectIntentAndRespond(rawText) {
     const q = rawText.trim();
     const low = q.toLowerCase();
+
+    // 0. Polite greetings / small talk
+    if (/^(hi|hello|hey|good morning|good afternoon|good evening|hii+)[\s!.]*$/i.test(low)) {
+      return {
+        text: "Hi there! I'm DIGIVOXEL's AI guide. I can walk you through our services, past projects, working process, or help you get in touch with our team. What would you like to explore?",
+        navKey: null,
+        confidence: 1,
+      };
+    }
 
     // 1. Tour trigger
     if (
@@ -259,7 +513,11 @@
       return null;
     }
 
-    // 2. Lead generation / project inquiry intent
+    // 1b. Context-aware follow-up ("explain the first one", "tell me more", etc.)
+    const followUp = resolveFollowUp(low);
+    if (followUp) return followUp;
+
+    // 2. Lead generation / project inquiry / contact intent
     if (
       low.includes("grow my business") ||
       low.includes("start a project") ||
@@ -268,11 +526,21 @@
       low.includes("quote") ||
       low.includes("enquiry") ||
       low.includes("inquiry") ||
-      low === "contact your team"
+      low.includes("contact") ||
+      low.includes("email") ||
+      low.includes("phone") ||
+      low.includes("call") ||
+      low.includes("reach you") ||
+      low.includes("get in touch") ||
+      low.includes("location") ||
+      low.includes("address") ||
+      low.includes("where are you")
     ) {
       executeControlledNav("contact");
+      state.context = { lastTopic: "Contact", lastCategory: "contact", lastEntities: [], lastDocId: "biz-contact" };
+      saveState();
       return {
-        text: "Great! I'd be happy to help you connect with our team. You can share your project details right here below (or use our Contact form on the page):",
+        text: "DIGIVOXEL is based in Hyderabad, India. You can reach our team by email at anaganagadigivoxel@gmail.com or call +91 89196 23252, or share your project details right here below!",
         navKey: "contact",
         showLeadForm: true,
         confidence: 1,
@@ -280,10 +548,12 @@
     }
 
     // 3. Process intent
-    if (low.includes("process") || low.includes("how do you work") || low.includes("workflow")) {
+    if (low.includes("process") || low.includes("how do you work") || low.includes("workflow") || low.includes("methodology")) {
       executeControlledNav("process");
+      state.context = { lastTopic: "Working Process", lastCategory: "process", lastEntities: [], lastDocId: "biz-process" };
+      saveState();
       return {
-        text: "We work in 4 steps: 01 Discover, 02 Strategize, 03 Execute, and 04 Optimize.",
+        text: "We follow a clear 4-step process: 01 Discover your market and audience, 02 Strategize the roadmap, 03 Execute with creative and media precision, and 04 Optimize based on real metrics.",
         navKey: "process",
         confidence: 0.95,
       };
@@ -296,35 +566,93 @@
         const c = hits[0].doc;
         NAV_WHITELIST[`case-${c.slug}`] = { path: c.route, selector: "main", label: c.title };
         executeControlledNav(`case-${c.slug}`);
+        state.context = { lastTopic: c.title, lastCategory: "portfolio", lastEntities: [{ slug: c.slug, name: c.title }], lastDocId: c.id };
+        saveState();
         return {
-          text: `${c.title}: ${conciseText(c.text, 2)}`,
+          text: `Sure! Let's look at ${c.title}. ${conciseText(c.text, 2)}`,
           navKey: `case-${c.slug}`,
           confidence: 0.9,
         };
       }
       executeControlledNav("cases");
+      const caseEntities = (kbIndex && Array.isArray(kbIndex.docs) ? kbIndex.docs : [])
+        .filter((d) => d.category === "portfolio")
+        .map((d) => ({ slug: d.slug, id: d.id, name: d.title }));
+      state.context = { lastTopic: "Portfolio", lastCategory: "portfolio", lastEntities: caseEntities, lastDocId: null };
+      saveState();
       return {
-        text: "Our featured work includes Alongside, Hypertech, Redefine Flow, Recap, and Lumina Legal.",
+        text: "Our featured case studies include Alongside, Hypertech, Redefine Flow, Recap, and Lumina Legal. Ask me about any of them — for example, 'explain the first one'!",
         navKey: "cases",
         confidence: 0.9,
       };
     }
 
-    // 5. About / Company
-    if (low === "tell me about the company" || low.includes("about digivoxel") || low.includes("what is digivoxel")) {
-      executeControlledNav("about");
+    // 5a. Privacy Policy
+    if (low.includes("privacy") || low.includes("dpdp") || low.includes("data protection")) {
+      executeControlledNav("privacy");
+      state.context = { lastTopic: "Privacy Policy", lastCategory: "document", lastEntities: [], lastDocId: null };
+      saveState();
       return {
-        text: "Anaganaga DIGIVOXEL is a creative and digital growth agency in India (since 2019), with 50+ brands, 220+ projects, and 500M+ impressions.",
+        text: "We handle personal data under India's DPDP Act, 2023. We only collect enquiry details you submit (like name, email, phone, and message), never ask for passwords or financial credentials, and never load advertising cookies without consent. For any privacy questions, contact anaganagadigivoxel@gmail.com.",
+        navKey: "privacy",
+        confidence: 0.96,
+      };
+    }
+
+    // 5b. Achievements / Stats
+    if (low.includes("achievement") || low.includes("milestone") || low.includes("stats") || low.includes("track record")) {
+      executeControlledNav("about");
+      state.context = { lastTopic: "Achievements", lastCategory: "about", lastEntities: [], lastDocId: null };
+      saveState();
+      return {
+        text: "Since 2019, DIGIVOXEL has partnered with 50+ brands across brand, ecommerce, service, and local-business categories, completing 220+ successful projects and delivering 500M+ impressions.",
+        navKey: "about",
+        confidence: 0.96,
+      };
+    }
+
+    // 5c. Mission, Vision & Purpose
+    if (low.includes("mission") || low.includes("vision") || low.includes("purpose") || low.includes("values")) {
+      executeControlledNav("about-values");
+      state.context = { lastTopic: "Mission & Vision", lastCategory: "about", lastEntities: [], lastDocId: null };
+      saveState();
+      return {
+        text: "Our purpose is to help businesses stand out, scale faster, and lead their market through bold strategy, powerful design, innovative technology, and intelligent marketing — guided by Never generic, Data first, Precision, Transparency, and Predictable growth.",
+        navKey: "about-values",
+        confidence: 0.96,
+      };
+    }
+
+    // 5. About / Company
+    if (low === "tell me about the company" || low.includes("about digivoxel") || low.includes("what is digivoxel") || low.includes("who are you")) {
+      executeControlledNav("about");
+      state.context = { lastTopic: "About DIGIVOXEL", lastCategory: "about", lastEntities: [], lastDocId: null };
+      saveState();
+      return {
+        text: "Anaganaga DIGIVOXEL — The Voice of Digital — is a creative and digital growth agency in Hyderabad, India, building brands since 2019. We've partnered with 50+ brands across 220+ projects and delivered 500M+ impressions.",
         navKey: "about",
         confidence: 0.95,
       };
     }
 
-    // 6. Services exploration (general or specific service)
-    if (low === "explore your services" || low === "what services do you provide?" || low === "services") {
+    // 6. Services exploration (general list)
+    if (
+      low === "explore your services" ||
+      low === "what services do you provide?" ||
+      low === "what services do you offer?" ||
+      low === "services" ||
+      /^what services\b/i.test(low)
+    ) {
       executeControlledNav("services");
+      state.context = {
+        lastTopic: "Services",
+        lastCategory: "service",
+        lastEntities: SERVICE_LIST.map((s) => ({ slug: s.slug, name: s.name })),
+        lastDocId: null,
+      };
+      saveState();
       return {
-        text: "We offer Brand Strategy, Visual Identity, Digital Marketing, Performance Ads, Social Media, SEO & Growth, and Media Planning.",
+        text: "We offer 7 core services: 1) Brand Strategy, 2) Visual Identity, 3) Digital Marketing, 4) Performance Ads, 5) Social Media, 6) SEO & Growth, and 7) Media Planning. You can ask me to explain any one — like 'explain the first one'!",
         navKey: "services",
         confidence: 0.95,
       };
@@ -340,8 +668,10 @@
         navKey = `svc-${doc.slug}`;
         NAV_WHITELIST[navKey] = { path: doc.route, selector: "main", label: doc.title };
         executeControlledNav(navKey);
+        state.context = { lastTopic: doc.title, lastCategory: "service", lastEntities: [{ slug: doc.slug, name: doc.title }], lastDocId: doc.id };
+        saveState();
         return {
-          text: `${doc.title}: ${conciseText(doc.short || doc.text, 2)}`,
+          text: formatServiceReply(doc, low),
           navKey,
           confidence: top.score,
         };
@@ -361,6 +691,8 @@
         executeControlledNav("process");
       }
 
+      state.context = { lastTopic: doc.title, lastCategory: doc.category, lastEntities: [], lastDocId: doc.id };
+      saveState();
       return {
         text: conciseText(doc.text, 2),
         navKey,
@@ -368,9 +700,9 @@
       };
     }
 
-    // 8. Strict company-only scope guard (never answer unrelated/off-topic questions)
+    // 8. Strict company-only scope guard (never invent or hallucinate)
     return {
-      text: "I can only answer questions related to DIGIVOXEL, our services, process, work, or contacting our team.",
+      text: "I don't have that specific information in DIGIVOXEL's website knowledge base right now. I can help with our services, projects, process, or company details — or I can connect you directly with our team!",
       navKey: null,
       showLeadForm: false,
       unanswered: true,
@@ -392,8 +724,13 @@
     addBotMessage(msg, { navKey: step.target });
     saveState();
     renderTourBar();
-    executeControlledNav(step.target);
-    speakText(step.text);
+    const navigatedAway = executeControlledNav(step.target);
+    if (navigatedAway) {
+      state.pendingSpeech = step.text;
+      saveState();
+    } else {
+      speakText(step.text);
+    }
   }
 
   function addBotMessage(text, opts = {}) {
@@ -402,6 +739,7 @@
       text,
       navKey: opts.navKey || null,
       showLeadForm: Boolean(opts.showLeadForm),
+      tourPausedAt: opts.tourPausedAt || 0,
     });
     saveState();
     renderMessages();
@@ -427,7 +765,6 @@
           </div>
         </div>
         <div class="dv-ai-controls">
-          <button type="button" class="dv-ai-iconbtn" data-ai-mute title="Mute / Unmute Voice">&#128266;</button>
           <button type="button" class="dv-ai-iconbtn" data-ai-clear title="Clear Chat">&#128465;</button>
           <button type="button" class="dv-ai-iconbtn" data-ai-min title="Minimize">&#8211;</button>
           <button type="button" class="dv-ai-iconbtn" data-ai-max title="Maximize">&#9723;</button>
@@ -447,7 +784,16 @@
         </div>
       </div>
       <div class="dv-ai-messages" data-ai-messages></div>
-      <div class="dv-ai-chips" data-ai-chips></div>
+      <div class="dv-ai-voicebar" data-ai-voicebar>
+        <div class="dv-ai-wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+        <span class="dv-ai-voicebar-text" data-ai-voicebar-text></span>
+        <button type="button" class="dv-ai-stopbtn" data-ai-stop>Stop</button>
+      </div>
+      <div class="dv-ai-chips-wrap">
+        <button type="button" class="dv-ai-chips-arrow" data-chips-left aria-label="Scroll suggestions left">&#8249;</button>
+        <div class="dv-ai-chips" data-ai-chips></div>
+        <button type="button" class="dv-ai-chips-arrow" data-chips-right aria-label="Scroll suggestions right">&#8250;</button>
+      </div>
       <form class="dv-ai-inputbar" data-ai-form>
         <button type="button" class="dv-ai-iconbtn" data-ai-mic title="Voice Input">&#127908;</button>
         <input type="text" data-ai-input placeholder="Ask about DIGIVOXEL, services, work..." autocomplete="off" />
@@ -467,7 +813,9 @@
       tourProgress: panel.querySelector("[data-tour-progress]"),
       tourStatus: panel.querySelector("[data-tour-status]"),
       tourPause: panel.querySelector("[data-tour-pause]"),
-      muteBtn: panel.querySelector("[data-ai-mute]"),
+      voiceBar: panel.querySelector("[data-ai-voicebar]"),
+      voiceBarText: panel.querySelector("[data-ai-voicebar-text]"),
+      stopBtn: panel.querySelector("[data-ai-stop]"),
       micBtn: panel.querySelector("[data-ai-mic]"),
     };
 
@@ -500,16 +848,17 @@
       state.messages = [{ role: "bot", text: WELCOME_TEXT }];
       state.tourActive = false;
       state.tourPaused = false;
+      state.context = { lastTopic: null, lastCategory: null, lastEntities: [], lastDocId: null };
       saveState();
       renderTourBar();
       renderMessages();
     });
 
-    ui.muteBtn.addEventListener("click", () => {
-      state.muted = !state.muted;
-      if (state.muted) stopSpeaking();
-      ui.muteBtn.innerHTML = state.muted ? "&#128263;" : "&#128266;";
-      saveState();
+    ui.stopBtn.addEventListener("click", () => {
+      stopSpeaking();
+      if (isListening && recognition) {
+        try { recognition.stop(); } catch {}
+      }
     });
 
     ui.chips.addEventListener("click", (e) => {
@@ -517,16 +866,40 @@
       if (btn) handleUserMessage(btn.textContent);
     });
 
+    panel.querySelector("[data-chips-left]").addEventListener("click", () => {
+      ui.chips.scrollBy({ left: -200, behavior: "smooth" });
+    });
+    panel.querySelector("[data-chips-right]").addEventListener("click", () => {
+      ui.chips.scrollBy({ left: 200, behavior: "smooth" });
+    });
+    ui.chips.addEventListener(
+      "wheel",
+      (e) => {
+        if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+          e.preventDefault();
+          ui.chips.scrollLeft += e.deltaY;
+        }
+      },
+      { passive: false }
+    );
+
     ui.form.addEventListener("submit", (e) => {
       e.preventDefault();
+      if (isListening && recognition) {
+        try { recognition.stop(); } catch {}
+      }
       const val = ui.input.value.trim();
       if (!val) return;
       ui.input.value = "";
       handleUserMessage(val);
     });
 
-    panel.querySelector("[data-tour-prev]").addEventListener("click", () => goToTourStep(state.tourStep - 1));
+    panel.querySelector("[data-tour-prev]").addEventListener("click", () => {
+      state.tourPaused = false;
+      goToTourStep(state.tourStep - 1);
+    });
     panel.querySelector("[data-tour-next]").addEventListener("click", () => {
+      state.tourPaused = false;
       if (state.tourStep >= TOUR_STEPS.length - 1) {
         state.tourActive = false;
         saveState();
@@ -538,9 +911,13 @@
     });
     ui.tourPause.addEventListener("click", () => {
       state.tourPaused = !state.tourPaused;
-      if (state.tourPaused) stopSpeaking();
-      saveState();
-      renderTourBar();
+      if (state.tourPaused) {
+        stopSpeaking();
+        saveState();
+        renderTourBar();
+      } else {
+        goToTourStep(state.tourStep);
+      }
     });
     panel.querySelector("[data-tour-skip]").addEventListener("click", () => {
       state.tourActive = false;
@@ -551,7 +928,6 @@
     });
 
     setupVoice();
-    setupWakeWordVoice();
     syncPanelState();
     renderTourBar();
     renderMessages();
@@ -688,19 +1064,49 @@
       return;
     }
     recognition = new SR();
-    recognition.lang = "en-IN";
-    recognition.interimResults = false;
+    recognition.lang = navigator.language || "en-IN";
+    recognition.continuous = false;
+    recognition.interimResults = true;
+    recognition.onaudiostart = () => {
+      if (isListening) setVoiceBarState("listening", "Listening... speak your question");
+    };
+    recognition.onspeechstart = () => {
+      if (isListening) setVoiceBarState("listening", "Hearing your voice...");
+    };
     recognition.onresult = (event) => {
-      const transcript = event.results?.[0]?.[0]?.transcript || "";
-      if (transcript.trim()) handleUserMessage(transcript.trim());
+      const parts = [];
+      for (let i = 0; i < event.results.length; i += 1) {
+        const t = (event.results[i][0]?.transcript || "").trim();
+        if (t) parts.push(t);
+      }
+      const combined = parts.join(" ").trim();
+      if (combined) {
+        ui.input.value = combined;
+        setVoiceBarState("listening", `Recorded: "${combined}"`);
+      }
     };
     recognition.onend = () => {
       isListening = false;
       ui.micBtn.classList.remove("is-active");
+      if (!("speechSynthesis" in window) || !window.speechSynthesis.speaking) {
+        setVoiceBarState("idle", "");
+      }
+      if (ui.input.value.trim()) ui.input.focus();
     };
-    recognition.onerror = () => {
+    recognition.onerror = (ev) => {
       isListening = false;
       ui.micBtn.classList.remove("is-active");
+      setVoiceBarState("idle", "");
+      const err = ev && ev.error;
+      if (err === "not-allowed" || err === "service-not-allowed") {
+        addBotMessage("Microphone access was blocked. Please allow mic permission in your browser or type your question below.");
+      } else if (err === "audio-capture") {
+        addBotMessage("No microphone was detected. Please check your mic connection or type your question below.");
+      } else if (err === "network") {
+        addBotMessage("Browser speech-to-text could not reach the speech service. Please check your internet connection or type your question below.");
+      } else if (err === "no-speech" && !ui.input.value.trim()) {
+        addBotMessage("I didn't hear anything — click the mic and speak clearly, or type your question below.");
+      }
     };
     ui.micBtn.addEventListener("click", () => {
       stopSpeaking();
@@ -709,12 +1115,15 @@
         return;
       }
       try {
+        ui.input.value = "";
         isListening = true;
         ui.micBtn.classList.add("is-active");
+        setVoiceBarState("listening", "Starting mic... click Stop when done");
         recognition.start();
       } catch {
         isListening = false;
         ui.micBtn.classList.remove("is-active");
+        setVoiceBarState("idle", "");
       }
     });
   }
@@ -725,7 +1134,6 @@
     ui.panel.classList.toggle("is-maximized", state.maximized);
     const panda = document.getElementById("panda-guide");
     if (panda) panda.style.display = state.open ? "none" : "";
-    ui.muteBtn.innerHTML = state.muted ? "&#128263;" : "&#128266;";
     saveState();
   }
 
@@ -749,6 +1157,33 @@
 
       if (m.showLeadForm) {
         ui.messages.appendChild(buildLeadCard());
+      }
+
+      if (m.tourPausedAt && state.tourActive && state.tourPaused) {
+        const bar = document.createElement("div");
+        bar.className = "dv-tour-resume-bar";
+        const resumeBtn = document.createElement("button");
+        resumeBtn.type = "button";
+        resumeBtn.className = "dv-tour-resume-btn";
+        resumeBtn.textContent = `▶ Resume Tour (Section ${state.tourStep + 1} of ${TOUR_STEPS.length})`;
+        resumeBtn.addEventListener("click", () => {
+          state.tourPaused = false;
+          goToTourStep(state.tourStep);
+        });
+        const endBtn = document.createElement("button");
+        endBtn.type = "button";
+        endBtn.className = "dv-tour-end-btn";
+        endBtn.textContent = "End Tour";
+        endBtn.addEventListener("click", () => {
+          state.tourActive = false;
+          state.tourPaused = false;
+          stopSpeaking();
+          saveState();
+          renderTourBar();
+          renderMessages();
+        });
+        bar.append(resumeBtn, endBtn);
+        ui.messages.appendChild(bar);
       }
     });
     ui.messages.scrollTop = ui.messages.scrollHeight;
@@ -820,30 +1255,46 @@
     saveState();
     renderMessages();
 
-    const typing = document.createElement("div");
-    typing.className = "dv-typing";
-    typing.textContent = "DIGIVOXEL AI is thinking...";
-    ui.messages.appendChild(typing);
-    ui.messages.scrollTop = ui.messages.scrollHeight;
-
-    await ensureKB();
-    setTimeout(() => {
-      typing.remove();
+    const respondNow = () => {
       const reply = detectIntentAndRespond(text);
       if (!reply) return;
-      const finalText =
-        state.tourActive && state.tourPaused
-          ? `${reply.text}\n\n(Tour paused at Section ${state.tourStep + 1} — click "Resume" above whenever you'd like to continue.)`
-          : reply.text;
-      addBotMessage(finalText, { navKey: reply.navKey, showLeadForm: reply.showLeadForm });
+      const tourPausedAt = state.tourActive && state.tourPaused ? state.tourStep + 1 : 0;
+      if (state.pendingNav) {
+        state.pendingSpeech = reply.text;
+      }
+      addBotMessage(reply.text, { navKey: reply.navKey, showLeadForm: reply.showLeadForm, tourPausedAt });
       logQA(text, reply.text, reply.confidence || 0, Boolean(reply.unanswered));
-      speakText(reply.text);
-    }, 220);
+      if (!state.pendingNav) {
+        speakText(reply.text);
+      }
+    };
+
+    if (kbIndex) {
+      respondNow();
+    } else {
+      const typing = document.createElement("div");
+      typing.className = "dv-typing";
+      typing.textContent = "DIGIVOXEL AI is thinking...";
+      ui.messages.appendChild(typing);
+      ui.messages.scrollTop = ui.messages.scrollHeight;
+      await ensureKB();
+      typing.remove();
+      respondNow();
+    }
   }
 
   function init() {
     buildUI();
     ensureKB();
+    if ("speechSynthesis" in window) {
+      try { window.speechSynthesis.getVoices(); } catch {}
+    }
+    if (state.pendingSpeech) {
+      const toSpeak = state.pendingSpeech;
+      state.pendingSpeech = "";
+      saveState();
+      setTimeout(() => speakText(toSpeak), 180);
+    }
     if (state.pendingNav) {
       const pending = state.pendingNav;
       state.pendingNav = null;

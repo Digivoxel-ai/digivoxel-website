@@ -389,6 +389,10 @@
   document.body.appendChild(voiceBtn);
 
   let voiceEnabled = true;
+  try {
+    if (sessionStorage.getItem("dv_voice_enabled") === "false") voiceEnabled = false;
+  } catch {}
+  voiceBtn.textContent = voiceEnabled ? "🔊 Panda Voice: ON" : "🔇 Panda Voice: OFF";
   let welcomed = false;
   let preferredVoice = null;
   let currentAudio = null;
@@ -412,11 +416,17 @@
     if (!voices.length) return null;
     const enVoices = voices.filter((v) => /^en/i.test(v.lang));
     const pool = enVoices.length ? enVoices : voices;
-    return (
-      pool.find((v) => /natural|aria|jenny|samantha|google us english/i.test(v.name)) ||
-      pool.find((v) => /google|microsoft/i.test(v.name)) ||
-      pool[0]
-    );
+    const score = (v) => {
+      const n = (v.name || "").toLowerCase();
+      let s = 0;
+      if (/online.*natural|neural/i.test(n)) s += 100;
+      else if (/natural/i.test(n)) s += 80;
+      if (/google/i.test(n)) s += 65;
+      if (/aria|jenny|neerja|samantha|ava|google uk english female/i.test(n)) s += 40;
+      if (/david|mark|zira/i.test(n) && !/natural|online/i.test(n)) s -= 30;
+      return s;
+    };
+    return [...pool].sort((a, b) => score(b) - score(a))[0] || pool[0];
   }
 
   if ("speechSynthesis" in window) {
@@ -478,11 +488,16 @@
     }
     if (!("speechSynthesis" in window)) return;
     try {
-      const utter = new SpeechSynthesisUtterance(text);
-      if (!preferredVoice) preferredVoice = pickNaturalVoice();
+      const spokenText = String(text)
+        .replace(/\bDIGIVOXEL\b/g, "Digivoxel")
+        .replace(/\bDigiVoxel\b/g, "Digivoxel")
+        .replace(/\bANAGANAGA\b/g, "Anaganaga")
+        .replace(/[—–]/g, ", ");
+      const utter = new SpeechSynthesisUtterance(spokenText);
+      preferredVoice = pickNaturalVoice();
       if (preferredVoice) utter.voice = preferredVoice;
-      utter.rate = 1.02;
-      utter.pitch = 1.12;
+      utter.rate = 0.96;
+      utter.pitch = 1.02;
       utter.volume = 0.95;
       window.speechSynthesis.speak(utter);
     } catch {}
@@ -491,10 +506,17 @@
   voiceBtn.addEventListener("click", (e) => {
     e.stopPropagation();
     voiceEnabled = !voiceEnabled;
+    try { sessionStorage.setItem("dv_voice_enabled", voiceEnabled ? "true" : "false"); } catch {}
     voiceBtn.textContent = voiceEnabled ? "🔊 Panda Voice: ON" : "🔇 Panda Voice: OFF";
     if (!voiceEnabled) stopAudio();
     else speak("Panda voice guide is now on!", "voice-on");
   });
+
+  window.__dvVoice = {
+    isEnabled: () => voiceEnabled,
+    stop: stopAudio,
+    pickVoice: pickNaturalVoice,
+  };
 
   const getSize = () => (window.innerWidth <= 600 ? 56 : 76);
   const MARGIN = 22;
@@ -887,8 +909,14 @@
   document.addEventListener(
     "click",
     (e) => {
-      if (e.target.closest("#panda-guide") || e.target.closest("#panda-voice-toggle") || e.target.closest("#dv-ai-panel")) return;
-      const clickable = e.target.closest("a, button, [role='button'], nav *");
+      if (
+        e.target.closest("#panda-guide") ||
+        e.target.closest("#panda-voice-toggle") ||
+        e.target.closest("#dv-ai-panel") ||
+        e.target.closest(".dv-select") ||
+        e.target.closest("[data-contact-form]")
+      ) return;
+      const clickable = e.target.closest("header nav a, nav a, a[href]");
       if (!clickable) return;
 
       const SIZE = getSize();

@@ -7,7 +7,7 @@ Website: https://digivoxel.in/ | Email: anaganagadigivoxel@gmail.com | Phone: +9
 DIGIVOXEL transforms brands through bold strategies, powerful design, innovative technology and intelligent marketing. It builds digital experiences and growth-driven systems that help businesses stand out, scale faster and lead their market. Every brand receives a strategy built from scratch, grounded in data and executed with precision until the numbers move. DIGIVOXEL works with brands, ecommerce businesses, service businesses and local businesses across multiple industries.
 
 ## Founder and Team
-DIGIVOXEL operates as a team of designers, strategists and media buyers who launch every campaign with close attention to detail. Individual founder and team profiles are not published at this time. For introductions to the team handling your project, contact anaganagadigivoxel@gmail.com or +91 89196 23252.
+DIGIVOXEL was founded by Rajveer. Today, DIGIVOXEL operates as a dedicated team of designers, editors, video generators and developers who launch every campaign with close attention to detail. For introductions to the team handling your project, contact anaganagadigivoxel@gmail.com or +91 89196 23252.
 
 ## Services in Detail (Scope and Benefits)
 The exact scope, deliverables, timeline and fees of any engagement are agreed with the client in writing before work begins.

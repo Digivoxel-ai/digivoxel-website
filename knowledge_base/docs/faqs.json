@@ -1,0 +1,82 @@
+[
+  {
+    "id": "faq-what-is-digivoxel",
+    "question": "What is DIGIVOXEL?",
+    "answer": "Anaganaga DIGIVOXEL — The Voice of Digital — is a creative and digital growth agency based in India and operating since 2019. We connect brand strategy, visual identity, digital marketing, performance ads, social media, SEO & growth, and media planning so every channel works together.",
+    "route": "/about/",
+    "section": "ab-hero",
+    "keywords": ["digivoxel", "about", "company", "who are you", "voice of digital", "india", "2019"]
+  },
+  {
+    "id": "faq-founder-team",
+    "question": "Who is the founder and team behind DIGIVOXEL?",
+    "answer": "DIGIVOXEL was founded by Rajveer. Today, DIGIVOXEL operates as a dedicated team of designers, editors, video generators and developers who launch every campaign with close attention to detail — contact anaganagadigivoxel@gmail.com or +91 89196 23252 to connect with our team.",
+    "route": "/about/",
+    "section": "ab-story",
+    "keywords": ["founder", "team", "ceo", "owner", "employees", "who runs", "people", "staff"]
+  },
+  {
+    "id": "faq-achievements",
+    "question": "What are DIGIVOXEL's achievements and statistics?",
+    "answer": "Since 2019 in India, DIGIVOXEL has worked with 50+ brands (across brand, ecommerce, service, and local-business categories), delivered 220+ successful projects, and generated 500M+ impressions.",
+    "route": "/about/",
+    "section": "ab-highlights",
+    "keywords": ["stats", "statistics", "achievements", "numbers", "brands", "projects", "impressions", "experience", "50+", "220+", "500m"]
+  },
+  {
+    "id": "faq-difference",
+    "question": "What makes DIGIVOXEL different?",
+    "answer": "Every brand gets a strategy built from scratch — never a template. Our guiding principles are Never generic, Data first, Precision, Transparency, and Predictable growth. We unite brand strategy, design, performance marketing, and media planning under one roof and plan channels, budget, and milestones before a rupee is spent.",
+    "route": "/about/",
+    "section": "ab-values",
+    "keywords": ["different", "unique", "strengths", "sets us apart", "principles", "mission", "vision", "values", "clarity", "craft", "honesty", "why digivoxel"]
+  },
+  {
+    "id": "faq-who-we-work-with",
+    "question": "Who do you work with?",
+    "answer": "We have worked with 50+ brands across multiple industries, including brand, ecommerce, service businesses, startups, and local businesses across India.",
+    "route": "/about/",
+    "section": "ab-story",
+    "keywords": ["startups", "location", "hyderabad", "india", "remote", "clients", "ecommerce", "local business", "who do you work with"]
+  },
+  {
+    "id": "faq-reporting",
+    "question": "How do you report results?",
+    "answer": "We track every metric, stop what does not work, scale what does, and report everything transparently.",
+    "route": "/#process",
+    "section": "process",
+    "keywords": ["report", "results", "metrics", "reporting", "analytics", "transparency", "roi"]
+  },
+  {
+    "id": "faq-pricing",
+    "question": "What is your pricing?",
+    "answer": "The exact scope, deliverables, timeline, and fees of any engagement are agreed with the client in writing before work begins. Share your goals with us and we'll prepare a tailored proposal.",
+    "route": "/#contact",
+    "section": "contact",
+    "keywords": ["pricing", "price", "cost", "budget", "fees", "quote", "charges", "how much"]
+  },
+  {
+    "id": "faq-process",
+    "question": "How do you work with new clients?",
+    "answer": "We follow a 4-step framework: 01 Discover (deep dive into brand, market, audience, competitors), 02 Strategize (precise roadmap of channels, budget, messaging, milestones before spending), 03 Execute (designers, strategists, media buyers launch with detail), and 04 Optimize (track metrics, cut what fails, scale what works, report transparently).",
+    "route": "/#process",
+    "section": "process",
+    "keywords": ["process", "workflow", "how you work", "steps", "discover", "strategize", "execute", "optimize"]
+  },
+  {
+    "id": "faq-lumina-legal",
+    "question": "Tell me about the Lumina Legal project",
+    "answer": "For Lumina Legal, DIGIVOXEL delivered a complete Visual Identity overhaul covering logo, typography, colour palette, and supporting brand assets. Further case studies, creatives, and client testimonials are shared on request during consultation.",
+    "route": "/cases/",
+    "section": "cases",
+    "keywords": ["lumina", "lumina legal", "legal", "case study", "portfolio", "visual identity"]
+  },
+  {
+    "id": "faq-contact",
+    "question": "How do I start a project or contact DIGIVOXEL?",
+    "answer": "Share your goal through the 'Tell us the goal' form on digivoxel.in, email anaganagadigivoxel@gmail.com, or call +91 89196 23252. I can also help you submit your enquiry right here!",
+    "route": "/#contact",
+    "section": "contact",
+    "keywords": ["contact", "email", "phone", "call", "reach", "enquiry", "start a project", "discovery call", "talk"]
+  }
+]

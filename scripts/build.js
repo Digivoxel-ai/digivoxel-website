@@ -155,7 +155,14 @@ function build({ release = RELEASE, configDir = path.join(ROOT, "src", "config")
   }
   copyMinCss(path.join(ROOT, "src", "client", "consent.css"), path.join(OUT, "assets", "css", "consent.css"));
   copyMinCss(path.join(ROOT, "src", "styles", "style.css"), path.join(OUT, "assets", "css", "style.css"));
+  copy(path.join(ROOT, "src", "client", "ai-assistant.css"), path.join(OUT, "assets", "css", "ai-assistant.css"));
+  if (fs.existsSync(path.join(ROOT, "src", "client", "ai-assistant-logo.png"))) {
+    copy(path.join(ROOT, "src", "client", "ai-assistant-logo.png"), path.join(OUT, "assets", "img", "brand", "ai-assistant-logo.png"));
+  }
   copy(path.join(ROOT, "src", "server", "contact.php"), path.join(OUT, "contact.php"));
+  if (fs.existsSync(path.join(ROOT, "src", "server", "chat-log.php"))) {
+    copy(path.join(ROOT, "src", "server", "chat-log.php"), path.join(OUT, "chat-log.php"));
+  }
   if (fs.existsSync(path.join(ROOT, "src", "server", ".htaccess"))) {
     copy(path.join(ROOT, "src", "server", ".htaccess"), path.join(OUT, ".htaccess"));
   }
@@ -209,7 +216,12 @@ function build({ release = RELEASE, configDir = path.join(ROOT, "src", "config")
     fs.writeFileSync(file, route.html.replace(/\n\s*\n/g, "\n"));
   }
 
-  // 6. Sitemap + robots ----------------------------------------------------
+  // 6. Knowledge index (AI assistant) + sitemap + robots ------------------
+  const { buildKnowledgeIndex } = require("./build-kb");
+  const kbIndex = buildKnowledgeIndex({ rootDir: ROOT, business, services, cases });
+  const kbOut = path.join(OUT, "assets", "data", "knowledge-index.json");
+  ensureDir(path.dirname(kbOut));
+  fs.writeFileSync(kbOut, JSON.stringify(kbIndex), "utf8");
   const indexable = routes.filter((route) => route.indexable);
   fs.writeFileSync(path.join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

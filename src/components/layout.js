@@ -114,6 +114,7 @@ ${verification}
 ${preloadImages.map((p) => `<link rel="preload" href="${e(p.href)}" as="image" type="image/webp"${p.media ? ` media="${e(p.media)}"` : ""}${p.fetchpriority ? ` fetchpriority="${e(p.fetchpriority)}"` : ""}>`).join("\n")}
 <link rel="stylesheet" href="${e(asset("/assets/css/style.css"))}">
 <link rel="stylesheet" href="${e(asset("/assets/css/consent.css"))}">
+<link rel="stylesheet" href="${e(asset("/assets/css/ai-assistant.css"))}">
 <script>document.documentElement.classList.remove("no-js");document.documentElement.classList.add("js");setTimeout(function(){if(!window.__dvMainLoaded)document.documentElement.classList.add("reveal-fallback");},3000);</script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("consent","default",{ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",analytics_storage:"denied",functionality_storage:"denied",personalization_storage:"denied",security_storage:"granted",ads_data_redaction:true,url_passthrough:false});</script>
 ${jsonScript(pageConfig, "dv-page")}
@@ -201,6 +202,7 @@ ${schema.map((s) => jsonLd(s)).join("\n")}
   const scripts = () => `<script src="${e(asset("/assets/js/consent-core.js"))}"></script>
 <script type="module" src="${e(asset("/assets/js/main.js"))}"></script>
 <script src="${e(asset("/assets/js/panda-guide.js"))}" defer fetchpriority="high"></script>
+<script src="${e(asset("/assets/js/ai-assistant.js"))}" defer></script>
 </body>
 </html>`;
 

@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-22T07:10:57.527Z",
+  "date": "2026-12-31T08:48:14.748Z",
   "command": "node scripts/browser-test.js",
   "chrome": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
   "base": "http://127.0.0.1:3000",
@@ -135,7 +135,7 @@
     {
       "name": "videos: compact section, original heading role, media in view",
       "status": "pass",
-      "detail": "height 702px, media 200..688, 8 previews"
+      "detail": "height 702px, media 197..685, 8 previews"
     },
     {
       "name": "our clients keeps the original tunnel, heading and stat-card treatment",

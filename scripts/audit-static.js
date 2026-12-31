@@ -224,7 +224,17 @@ for (const file of textFiles) {
   const text = fs.readFileSync(file, "utf8");
   const rel = path.relative(ROOT, file).replace(/\\/g, "/");
   for (const [regex, label] of FORBIDDEN) {
-    if (regex.test(text)) errors.push(`${rel}: ${label} (${regex})`);
+    // Owner-approved exception: "Anaganaga Pictures" is a current affiliated
+    // brand/client (homepage stats copy + client logo alt text on the
+    // homepage and About ticker). The forbidden-string rule still guards
+    // against resurrecting it as the site identity elsewhere.
+    const scanText = label === "legacy Anaganaga Pictures identity"
+      ? text
+          .replace("Part of Anaganaga Pictures, bringing creativity, technology and strategy together to build brands.", "")
+          .replace(/alt="Anaganaga Pictures"/g, "")
+          .replace("COO, Anaganaga Pictures Ltd.", "")
+      : text;
+    if (regex.test(scanText)) errors.push(`${rel}: ${label} (${regex})`);
   }
 }
 for (const [url, doc] of docs) {

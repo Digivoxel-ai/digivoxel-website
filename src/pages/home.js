@@ -1,3 +1,4 @@
+const CLIENTS = require("../content/clients");
 // Home page. Preserves the original hero, effects and editorial sections while
 // removing the hero case teaser, the duplicate Process block and unverified
 // statistics.
@@ -9,10 +10,10 @@ const contact = require("../components/contact");
 const STACK = ["Clarity in Positioning", "Performance Marketing", "Media Planning", "Growth Systems", "Content Marketing", "Analytics & Reporting"];
 const SERVICES = ["Brand Strategy", "Visual Identity", "Digital Marketing", "Performance Ads", "Social Media", "SEO & Growth", "Media Planning"];
 const STATS = [
-  ["50+", "Brands", "Worked with 50+ brands across multiple industries: Brand • Ecommerce • Service • Local Businesses."],
-  ["220+", "Successful Projects", "Brand strategy, visual identity, digital campaigns, and media planning — crafted to grow your market share."],
-  ["500M+", "Impressions Delivered", "Every campaign is built from scratch, obsessed with data, and executed with precision until the numbers actually move."],
-  ["10+", "Years of Experience", "Building brands across India since 2019."],
+  ["10+", "Brands", "Building distinct brand identities and meaningful digital experiences across diverse industries."],
+  ["30+", "Successful Projects", "Delivering creative solutions across branding, web design, digital campaigns and visual communication."],
+  ["100K+", "Impressions Delivered", "Creating data-driven digital campaigns that help brands increase visibility and connect with their audiences."],
+  ["2024", "Our Group Established", "Part of Anaganaga Pictures, bringing creativity, technology and strategy together to build brands."],
 ];
 
 const STEPS = [
@@ -24,7 +25,7 @@ const STEPS = [
 const STEP_IMG = { "01": 1, "02": 2, "03": 3, "04": 4 };
 
 module.exports = function home(ctx) {
-  const { layout, business, services, cases, sameAs, abs } = ctx;
+  const { layout, business, services, sameAs, abs } = ctx;
   const ORIGIN = layout.ORIGIN;
   const faq = [
     ["a", "What services do you offer?", `We work across ${services.map((s) => s.name).join(", ")}. The right mix depends on your goal - we agree it in a written proposal.`, 1, ["01", "BRAND"]],
@@ -62,6 +63,10 @@ module.exports = function home(ctx) {
     title: "Digital Marketing Agency in Hyderabad | DigiVoxel",
     description: "DigiVoxel is a digital marketing agency in Hyderabad offering brand strategy, SEO, performance marketing, social media and media planning. Talk to our team.",
     path: "/",
+    preloadImages: [
+      { href: "/assets/img/hero-sm.webp", media: "(max-width: 809.98px)", fetchpriority: "high" },
+      { href: "/assets/img/hero.webp", media: "(min-width: 810px)", fetchpriority: "high" },
+    ],
     schema: [{ "@context": "https://schema.org", "@graph": [organization, website] }],
   })}
 <body class="home">
@@ -95,9 +100,9 @@ ${layout.header({ hiddenOnHero: true, current: "/" })}
     </div>
     <div class="hero-bottom">
       <div class="hero-wordmark">
-        <picture aria-label="DIGIVOXEL">
-          <source type="image/webp" srcset="/assets/img/brand/digivoxel-wordmark.webp">
-          <img src="/assets/img/brand/digivoxel-wordmark.png" width="1400" height="255" alt="DIGIVOXEL" loading="eager" decoding="async">
+        <picture>
+          <source type="image/webp" srcset="/assets/img/brand/digivoxel-wordmark-480.webp 480w, /assets/img/brand/digivoxel-wordmark-760.webp 760w, /assets/img/brand/digivoxel-wordmark-1040.webp 1040w, /assets/img/brand/digivoxel-wordmark.webp 1400w" sizes="(max-width: 809.98px) 92vw, (max-width: 1199.98px) 90vw, 1040px">
+          <img src="/assets/img/brand/digivoxel-wordmark.png" width="1400" height="255" alt="DIGIVOXEL" loading="eager" fetchpriority="high" decoding="async">
         </picture>
       </div>
     </div>
@@ -136,7 +141,7 @@ ${layout.header({ hiddenOnHero: true, current: "/" })}
   <div class="container">
     <div class="media" data-reveal="scale">
       <img src="/assets/img/how-it-works.jpg" width="504" height="504" alt="">
-      <video src="/assets/video/how-it-works.mp4" poster="/assets/img/how-it-works.jpg" muted loop playsinline autoplay preload="metadata" data-ambient-video></video>
+      <video src="/assets/video/how-it-works.mp4" poster="/assets/img/how-it-works.jpg" muted loop playsinline preload="none" data-ambient-video></video>
       <div class="pattern"></div>
       <div class="square-dots"><b></b><b></b><b></b><b></b></div>
     </div>
@@ -151,7 +156,7 @@ ${layout.header({ hiddenOnHero: true, current: "/" })}
 
 <!-- ============ SERVICES (original component) ============ -->
 <section class="services is-static" id="services" data-nav-theme="light">
-  <a class="sticky" href="#contact" data-cursor="pricing" aria-label="Services — request pricing">
+  <a class="sticky" href="#contact" data-cursor="pricing">
     <h2 class="h-xl" data-reveal>Services<span class="dot-black">.</span></h2>
     <div class="cylinder" data-cylinder>
       <div class="cylinder-inner">
@@ -182,7 +187,7 @@ ${layout.header({ hiddenOnHero: true, current: "/" })}
   </div>
   <div class="flipbook is-static" data-flipbook tabindex="0" role="group" aria-label="Creative image gallery. Use the left and right arrow keys to turn pages.">
     <div class="flipbook-book">
-      ${Array.from({ length: 12 }, (_, i) => img({ src: `/assets/img/gen/${String(i + 1).padStart(2, "0")}.jpg`, alt: "" })).join("\n      ")}
+      ${Array.from({ length: 12 }, (_, i) => img({ src: `/assets/img/gen/${String(i + 1).padStart(2, "0")}-sm.webp`, alt: "", sizes: "(max-width: 809.98px) 200px, 300px" })).join("\n      ")}
     </div>
   </div>
   <div class="flip-tip" data-reveal><svg viewBox="0 0 25 22" aria-hidden="true"><use href="#i-drag"/></svg><span>Drag or use arrow keys for flip pages</span></div>
@@ -193,7 +198,7 @@ ${layout.header({ hiddenOnHero: true, current: "/" })}
   ${smallHeading("Videos")}
   <div class="vgal" data-vgal>
     <div class="vgal-items" tabindex="0" role="group" aria-label="Creative video gallery">
-      ${Array.from({ length: 8 }, (_, i) => `<div class="vgal-item" data-idx="${i}" tabindex="0" role="button" aria-label="Play video ${i + 1}"><video src="/assets/video/gen-${i + 1}.mp4" poster="/assets/img/gen/${String(i + 1).padStart(2, "0")}.jpg" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div>`).join("\n      ")}
+      ${Array.from({ length: 8 }, (_, i) => `<div class="vgal-item" data-idx="${i}" tabindex="0" role="button" aria-label="Play video ${i + 1}"><video src="/assets/video/gen-${i + 1}.mp4" data-poster="/assets/img/gen/${String(i + 1).padStart(2, "0")}-sm.webp" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div>`).join("\n      ")}
     </div>
   </div>
 </section>
@@ -213,7 +218,7 @@ ${layout.header({ hiddenOnHero: true, current: "/" })}
         <p>${e(d)}</p>
       </article>`).join("\n      ")}
       <div class="step-cta" data-reveal>
-        <div class="media">${img({ src: "/assets/img/process/cta.jpg", alt: "" })}<video src="/assets/video/cta.mp4" poster="/assets/img/process/cta.jpg" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div>
+        <div class="media">${img({ src: "/assets/img/process/cta.jpg", alt: "" })}<video src="/assets/video/cta.mp4" poster="/assets/img/process/cta.webp" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div>
         <h4><span>Start your</span><span>project<span class="dot">.</span></span></h4>
         <a class="btn" href="#contact" data-track="cta" data-action="enquiry" data-placement="content">${techSm("tl a")}${techSm("tl b")}Contact now</a>
       </div>
@@ -221,35 +226,11 @@ ${layout.header({ hiddenOnHero: true, current: "/" })}
   </div>
 </section>
 
-<!-- ============ CASES ============ -->
-<section class="cases-slider" id="cases" data-cases-slider>
-  ${cases.map((c, i) => `<div class="slide${i === 0 ? " is-active" : ""}" aria-hidden="${i === 0 ? "false" : "true"}">${img({ src: `/assets/img/cases/${c.slug}/${c.cover}`, alt: c.name, loading: i === 0 ? "eager" : "lazy" })}</div>`).join("\n  ")}
-  ${vlines([["02145"], [], [], []])}
-  <div class="container">
-    ${smallHeading("Cases")}
-    <div class="case-card" data-reveal>
-      <div class="row">
-        <span class="badge" data-case-type>${e(cases[0].type)}</span>
-        <div class="arrows">
-          <button data-case-prev aria-label="Previous case"><svg viewBox="0 0 12 12" aria-hidden="true"><use href="#i-left"/></svg></button>
-          <button data-case-next aria-label="Next case"><svg viewBox="0 0 12 12" aria-hidden="true"><use href="#i-right"/></svg></button>
-        </div>
-      </div>
-      <a class="content" href="/cases/${cases[0].slug}/" data-case-link data-track="cta" data-action="work" data-placement="content">
-        <h3 class="h-lg" data-case-name>${e(cases[0].name)}</h3>
-        <p data-case-short>${e(cases[0].short)}</p>
-        <div class="metrics" data-case-metrics>${cases[0].metrics.map((m) => `<span>${e(m)}</span>`).join("")}</div>
-      </a>
-    </div>
-  </div>
-  <script type="application/json" data-cases-json>${JSON.stringify(cases.map(({ slug, name, type, short, metrics }) => ({ slug, name, type, short, metrics }))).replace(/</g, "\\u003c")}</script>
-</section>
-
 <!-- ============ OUR CLIENTS (original component) ============ -->
 <section class="testimonials is-static" id="testimonials">
   <div class="tunnel" data-tunnel>
     <div class="tunnel-world">
-      ${Array.from({ length: 12 }, (_, i) => img({ src: `/assets/img/tunnel/${String(i + 1).padStart(2, "0")}.jpg`, alt: "" })).join("\n      ")}
+      ${CLIENTS.map((c) => img({ src: c.image, alt: "" })).join("\n      ")}
     </div>
   </div>
   <div class="content">

@@ -20,7 +20,6 @@ const argValue = (name) => {
 };
 
 const { validateBusiness, validateIntegrations, resolveMeasurement, publicBusiness } = require("../src/lib/integrations");
-const { buildKnowledgeIndex } = require("./build-kb");
 const { createLayout } = require("../src/components/layout");
 const { tech, techSm, vlines, smallHeading, splitLines } = require("../src/components/decor");
 
@@ -39,6 +38,77 @@ function walk(dir) {
 function copy(from, to) {
   ensureDir(path.dirname(to));
   fs.copyFileSync(from, to);
+}
+
+// Conservative CSS minification for output copies only (source stays readable).
+// Strings and url(...) bodies are copied verbatim; comments are stripped;
+// whitespace is collapsed, and removed only where it cannot change meaning
+// (never before ':' or '(', never around '+'/'-' used by calc()).
+function minifyCss(css) {
+  let out = "";
+  let pendingSpace = false;
+  const dropSet = "{};,>~)";
+  const emitSpaceBefore = (ch) => {
+    if (!pendingSpace || !out) return;
+    const prev = out[out.length - 1];
+    const dropAfterPrev = "{}:;,>~(".includes(prev);
+    const dropBeforeCh = dropSet.includes(ch) || (ch === "(" && "{}:;,>~(".includes(prev));
+    if (!dropAfterPrev && !dropBeforeCh) out += " ";
+  };
+  let i = 0;
+  const n = css.length;
+  while (i < n) {
+    const ch = css[i];
+    if (ch === "/" && css[i + 1] === "*") {
+      const end = css.indexOf("*/", i + 2);
+      i = end === -1 ? n : end + 2;
+      pendingSpace = true;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      emitSpaceBefore(ch);
+      let j = i + 1;
+      while (j < n) {
+        if (css[j] === "\\") { j += 2; continue; }
+        if (css[j] === ch) { j += 1; break; }
+        j += 1;
+      }
+      out += css.slice(i, j);
+      pendingSpace = false;
+      i = j;
+      continue;
+    }
+    if ((ch === "u" || ch === "U") && css.slice(i, i + 4).toLowerCase() === "url(") {
+      emitSpaceBefore(ch);
+      let j = i + 4;
+      let quote = "";
+      while (j < n) {
+        const c = css[j];
+        if (quote) {
+          if (c === "\\") { j += 2; continue; }
+          if (c === quote) quote = "";
+        } else if (c === '"' || c === "'") quote = c;
+        else if (c === ")") { j += 1; break; }
+        j += 1;
+      }
+      out += css.slice(i, j);
+      pendingSpace = false;
+      i = j;
+      continue;
+    }
+    if (/\s/.test(ch)) { pendingSpace = true; i += 1; continue; }
+    if (ch === "}" && out.endsWith(";")) out = out.slice(0, -1);
+    emitSpaceBefore(ch);
+    out += ch;
+    pendingSpace = false;
+    i += 1;
+  }
+  return `${out}\n`;
+}
+
+function copyMinCss(from, to) {
+  ensureDir(path.dirname(to));
+  fs.writeFileSync(to, minifyCss(fs.readFileSync(from, "utf8")));
 }
 
 function build({ release = RELEASE, configDir = path.join(ROOT, "src", "config"), outDir = DEFAULT_OUT } = {}) {
@@ -68,12 +138,27 @@ function build({ release = RELEASE, configDir = path.join(ROOT, "src", "config")
     if (!file.endsWith(".js")) continue;
     copy(file, path.join(OUT, "assets", "js", path.relative(clientDir, file)));
   }
-  copy(path.join(ROOT, "src", "client", "consent.css"), path.join(OUT, "assets", "css", "consent.css"));
+  // Version every relative module specifier with the target source file's
+  // content hash. Dynamically imported effect modules were previously
+  // unversioned; with this, the long cache lifetime in .htaccess can never
+  // pin a stale module after a deployment.
+  for (const file of walk(clientDir)) {
+    if (!file.endsWith(".js")) continue;
+    const outFile = path.join(OUT, "assets", "js", path.relative(clientDir, file));
+    const code = fs.readFileSync(outFile, "utf8");
+    const versioned = code.replace(/(\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(["'])(\.\.?\/[^"']+)\2/g, (match, prefix, quote, spec) => {
+      const sourceTarget = path.join(path.dirname(file), spec);
+      if (!fs.existsSync(sourceTarget)) return match;
+      return `${prefix}${quote}${spec}?v=${hash(sourceTarget)}${quote}`;
+    });
+    if (versioned !== code) fs.writeFileSync(outFile, versioned);
+  }
+  copyMinCss(path.join(ROOT, "src", "client", "consent.css"), path.join(OUT, "assets", "css", "consent.css"));
+  copyMinCss(path.join(ROOT, "src", "styles", "style.css"), path.join(OUT, "assets", "css", "style.css"));
   copy(path.join(ROOT, "src", "client", "ai-assistant.css"), path.join(OUT, "assets", "css", "ai-assistant.css"));
   if (fs.existsSync(path.join(ROOT, "src", "client", "ai-assistant-logo.png"))) {
     copy(path.join(ROOT, "src", "client", "ai-assistant-logo.png"), path.join(OUT, "assets", "img", "brand", "ai-assistant-logo.png"));
   }
-  copy(path.join(ROOT, "src", "styles", "style.css"), path.join(OUT, "assets", "css", "style.css"));
   copy(path.join(ROOT, "src", "server", "contact.php"), path.join(OUT, "contact.php"));
   if (fs.existsSync(path.join(ROOT, "src", "server", "chat-log.php"))) {
     copy(path.join(ROOT, "src", "server", "chat-log.php"), path.join(OUT, "chat-log.php"));
@@ -92,11 +177,6 @@ function build({ release = RELEASE, configDir = path.join(ROOT, "src", "config")
   const services = require("../src/content/services");
   const cases = readJson(path.join(ROOT, "src", "content", "cases.json"));
   const sameAs = [...Object.values(integrations.socials).filter(Boolean), integrations.businessProfileUrl].filter(Boolean);
-
-  const kbIndex = buildKnowledgeIndex({ rootDir: ROOT, business, services, cases });
-  const kbOut = path.join(OUT, "assets", "data", "knowledge-index.json");
-  ensureDir(path.dirname(kbOut));
-  fs.writeFileSync(kbOut, JSON.stringify(kbIndex), "utf8");
 
   const layout = createLayout({ business, integrations, measurement, services, asset });
   const abs = (p) => new URL(p, `${business.canonicalOrigin}/`).href;
@@ -136,7 +216,12 @@ function build({ release = RELEASE, configDir = path.join(ROOT, "src", "config")
     fs.writeFileSync(file, route.html.replace(/\n\s*\n/g, "\n"));
   }
 
-  // 6. Sitemap + robots ----------------------------------------------------
+  // 6. Knowledge index (AI assistant) + sitemap + robots ------------------
+  const { buildKnowledgeIndex } = require("./build-kb");
+  const kbIndex = buildKnowledgeIndex({ rootDir: ROOT, business, services, cases });
+  const kbOut = path.join(OUT, "assets", "data", "knowledge-index.json");
+  ensureDir(path.dirname(kbOut));
+  fs.writeFileSync(kbOut, JSON.stringify(kbIndex), "utf8");
   const indexable = routes.filter((route) => route.indexable);
   fs.writeFileSync(path.join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

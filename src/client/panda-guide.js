@@ -79,13 +79,17 @@
       pointer-events: none;
     }
     #panda-guide .panda-upper {
+      clip-path: inset(0 0 21% 0);
       transform-origin: 50% 75%;
       animation: panda-breathe 3s ease-in-out infinite;
-      z-index: 2;
     }
-    #panda-guide .panda-leg-l,
+    #panda-guide .panda-leg-l {
+      clip-path: inset(76% 50% 0 0);
+      transform-origin: 38% 76%;
+    }
     #panda-guide .panda-leg-r {
-      display: none;
+      clip-path: inset(76% 0 0 50%);
+      transform-origin: 62% 76%;
     }
     #panda-guide .panda-prop-bamboo {
       position: absolute;
@@ -333,39 +337,23 @@
       #panda-guide * { animation: none !important; transition: none !important; }
       .panda-trail-dot, .panda-fx-particle { display: none !important; }
     }
-    .panda-ai-badge {
-      position: absolute;
-      top: -6px;
-      right: -8px;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: #fb4930;
-      color: #ffffff;
-      font: 800 10px/1.2 system-ui, sans-serif;
-      letter-spacing: 0.06em;
-      border: 1.5px solid #0b0b0e;
-      box-shadow: 0 2px 10px rgba(251, 73, 48, 0.55);
-      pointer-events: none;
-      z-index: 4;
-    }
   `;
   document.head.appendChild(style);
 
   const el = document.createElement("div");
   el.id = "panda-guide";
   el.setAttribute("role", "button");
-  el.setAttribute("aria-label", "DIGIVOXEL Panda AI Assistant");
+  el.setAttribute("aria-label", "DIGIVOXEL Panda Mascot");
   el.classList.add("is-entering", "is-waving");
   el.innerHTML = `
-    <span class="panda-ai-badge" aria-hidden="true">AI</span>
     <span class="panda-star s1" aria-hidden="true">✦</span>
     <span class="panda-star s2" aria-hidden="true">❄</span>
     <span class="panda-star s3" aria-hidden="true">❄</span>
     <span class="panda-star s4" aria-hidden="true">✦</span>
     <div class="panda-tilt">
-      <img class="panda-layer panda-leg-l" src="/assets/img/panda-christmas.png?v=3" alt="" />
-      <img class="panda-layer panda-leg-r" src="/assets/img/panda-christmas.png?v=3" alt="" />
-      <img class="panda-layer panda-upper" src="/assets/img/panda-christmas.png?v=3" alt="DIGIVOXEL Panda" />
+      <img class="panda-layer panda-leg-l" src="/assets/img/panda-christmas.webp" width="320" height="393" alt="" fetchpriority="low" decoding="async" />
+      <img class="panda-layer panda-leg-r" src="/assets/img/panda-christmas.webp" width="320" height="393" alt="" fetchpriority="low" decoding="async" />
+      <img class="panda-layer panda-upper" src="/assets/img/panda-christmas.webp" width="320" height="393" alt="DIGIVOXEL Panda" fetchpriority="low" decoding="async" />
       <svg class="panda-prop-bamboo" viewBox="0 0 24 44" aria-hidden="true">
         <rect x="9" y="4" width="6" height="36" rx="3" fill="#4caf50" stroke="#1b5e20" stroke-width="1.4"/>
         <line x1="9" y1="15" x2="15" y2="15" stroke="#1b5e20" stroke-width="1.4"/>
@@ -389,10 +377,6 @@
   document.body.appendChild(voiceBtn);
 
   let voiceEnabled = true;
-  try {
-    if (sessionStorage.getItem("dv_voice_enabled") === "false") voiceEnabled = false;
-  } catch {}
-  voiceBtn.textContent = voiceEnabled ? "🔊 Panda Voice: ON" : "🔇 Panda Voice: OFF";
   let welcomed = false;
   let preferredVoice = null;
   let currentAudio = null;
@@ -416,17 +400,11 @@
     if (!voices.length) return null;
     const enVoices = voices.filter((v) => /^en/i.test(v.lang));
     const pool = enVoices.length ? enVoices : voices;
-    const score = (v) => {
-      const n = (v.name || "").toLowerCase();
-      let s = 0;
-      if (/online.*natural|neural/i.test(n)) s += 100;
-      else if (/natural/i.test(n)) s += 80;
-      if (/google/i.test(n)) s += 65;
-      if (/aria|jenny|neerja|samantha|ava|google uk english female/i.test(n)) s += 40;
-      if (/david|mark|zira/i.test(n) && !/natural|online/i.test(n)) s -= 30;
-      return s;
-    };
-    return [...pool].sort((a, b) => score(b) - score(a))[0] || pool[0];
+    return (
+      pool.find((v) => /natural|aria|jenny|samantha|google us english/i.test(v.name)) ||
+      pool.find((v) => /google|microsoft/i.test(v.name)) ||
+      pool[0]
+    );
   }
 
   if ("speechSynthesis" in window) {
@@ -436,15 +414,19 @@
     };
   }
 
+  // Audio clips are created on first use instead of preloading all of them on
+  // page load; voice playback itself is unchanged.
   const PRELOADED_AUDIO = {};
-  Object.keys(AUDIO_CLIPS).forEach((k) => {
+  const getClip = (k) => {
+    if (PRELOADED_AUDIO[k]) return PRELOADED_AUDIO[k];
     try {
       const a = new Audio(AUDIO_CLIPS[k]);
       a.preload = "auto";
       a.volume = 0.95;
       PRELOADED_AUDIO[k] = a;
-    } catch {}
-  });
+      return a;
+    } catch { return null; }
+  };
 
   try {
     const pendingClip = sessionStorage.getItem("pandaPlayClip");
@@ -452,7 +434,7 @@
       sessionStorage.removeItem("pandaPlayClip");
       setTimeout(() => {
         const key = pendingClip.toLowerCase().trim();
-        const pre = PRELOADED_AUDIO[key];
+        const pre = getClip(key);
         if (pre && voiceEnabled) {
           currentAudio = pre;
           currentAudio.currentTime = 0;
@@ -476,7 +458,7 @@
     if (!voiceEnabled || !text) return;
     stopAudio();
     const key = (clipKey || "").toLowerCase().trim();
-    const pre = PRELOADED_AUDIO[key];
+    const pre = AUDIO_CLIPS[key] ? getClip(key) : null;
     if (pre) {
       try {
         currentAudio = pre;
@@ -488,16 +470,11 @@
     }
     if (!("speechSynthesis" in window)) return;
     try {
-      const spokenText = String(text)
-        .replace(/\bDIGIVOXEL\b/g, "Digivoxel")
-        .replace(/\bDigiVoxel\b/g, "Digivoxel")
-        .replace(/\bANAGANAGA\b/g, "Anaganaga")
-        .replace(/[—–]/g, ", ");
-      const utter = new SpeechSynthesisUtterance(spokenText);
-      preferredVoice = pickNaturalVoice();
+      const utter = new SpeechSynthesisUtterance(text);
+      if (!preferredVoice) preferredVoice = pickNaturalVoice();
       if (preferredVoice) utter.voice = preferredVoice;
-      utter.rate = 0.96;
-      utter.pitch = 1.02;
+      utter.rate = 1.02;
+      utter.pitch = 1.12;
       utter.volume = 0.95;
       window.speechSynthesis.speak(utter);
     } catch {}
@@ -506,28 +483,45 @@
   voiceBtn.addEventListener("click", (e) => {
     e.stopPropagation();
     voiceEnabled = !voiceEnabled;
-    try { sessionStorage.setItem("dv_voice_enabled", voiceEnabled ? "true" : "false"); } catch {}
     voiceBtn.textContent = voiceEnabled ? "🔊 Panda Voice: ON" : "🔇 Panda Voice: OFF";
     if (!voiceEnabled) stopAudio();
     else speak("Panda voice guide is now on!", "voice-on");
   });
 
-  window.__dvVoice = {
-    isEnabled: () => voiceEnabled,
-    stop: stopAudio,
-    pickVoice: pickNaturalVoice,
-  };
-
   const getSize = () => (window.innerWidth <= 600 ? 56 : 76);
   const MARGIN = 22;
   const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 
+  // Wordmark geometry is measured on init/resize/load/fonts (never inside the
+  // animation frame) and converted to viewport coordinates with scrollY, so
+  // the per-frame tick performs no layout reads.
+  const wordEl = document.querySelector(".hero-wordmark picture");
+  const heroCopyEl = document.querySelector(".hero-copy");
+  let wordDoc = null;
+  let heroCopyDocBottom = null;
+  function measureWordRect() {
+    wordDoc = null;
+    heroCopyDocBottom = null;
+    if (wordEl) {
+      const r = wordEl.getBoundingClientRect();
+      if (r.width > 0) wordDoc = { left: r.left + scrollX, top: r.top + scrollY, width: r.width, height: r.height };
+    }
+    if (heroCopyEl) {
+      const cr = heroCopyEl.getBoundingClientRect();
+      if (cr.height > 0) heroCopyDocBottom = cr.bottom + scrollY;
+    }
+  }
+  measureWordRect();
+  addEventListener("resize", measureWordRect, { passive: true });
+  addEventListener("load", measureWordRect, { once: true });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureWordRect).catch(() => {});
   function getWordRect() {
-    const wordEl = document.querySelector('[aria-label="DIGIVOXEL"]');
-    if (!wordEl) return null;
-    const r = wordEl.getBoundingClientRect();
-    if (r.width <= 0 || r.bottom <= 40 || r.top >= window.innerHeight) return null;
-    return r;
+    if (!wordDoc) return null;
+    const top = wordDoc.top - scrollY;
+    const bottom = top + wordDoc.height;
+    if (wordDoc.width <= 0 || bottom <= 40 || top >= window.innerHeight) return null;
+    const left = wordDoc.left - scrollX;
+    return { left, right: left + wordDoc.width, top, bottom, width: wordDoc.width, height: wordDoc.height };
   }
 
   function getLetterPos(ratio, yOffsetFactor = -0.92) {
@@ -651,7 +645,7 @@
           if (!isTapping && getWordRect()) {
             clearPoseClasses();
             el.classList.add("is-sitting", "is-waving");
-            showBubble("50+ Brands Partnered Since 2019", 2600);
+            showBubble("10+ Brands Partnered", 2600);
           }
         }, 700);
       },
@@ -675,7 +669,7 @@
           if (!isTapping && getWordRect()) {
             clearPoseClasses();
             el.classList.add("is-hanging");
-            showBubble("220+ Successful Projects Delivered", 2200);
+            showBubble("30+ Successful Projects Delivered", 2200);
           }
         }, 680);
       },
@@ -714,7 +708,7 @@
           const midX = clamp(r.left + r.width * (side > 0 ? 0.64 : 0.49) - SIZE * 0.5, 4, window.innerWidth - SIZE - 4);
           const midY = clamp(r.top + r.height * 0.48 - SIZE * 0.5, 4, window.innerHeight - SIZE - 4);
           targetX = midX; targetY = midY;
-          showBubble("500M+ Impressions Delivered 🚀", 2200);
+          showBubble("100K+ Impressions Delivered 🚀", 2200);
         }, 520);
         setTimeout(() => {
           const r2 = getWordRect();
@@ -829,68 +823,44 @@
     setInterval(triggerNextAntic, 3600);
   }, 2400);
 
-  // Mouse cursor follow + approach-freeze (follows when moving away, freezes when approaching to click)
-  let prevMouseX = mouseX;
-  let prevMouseY = mouseY;
+  // Mouse cursor follow + near-look + hover + click on Panda
   window.addEventListener(
     "pointermove",
     (e) => {
-      const SIZE = getSize();
-      const cx = curX + SIZE / 2;
-      const cy = curY + SIZE / 2;
-      const prevDist = Math.hypot(prevMouseX - cx, prevMouseY - cy);
-      const newDist = Math.hypot(e.clientX - cx, e.clientY - cy);
-
-      prevMouseX = mouseX;
-      prevMouseY = mouseY;
       mouseX = e.clientX;
       mouseY = e.clientY;
       hasMouse = true;
       if (!welcomed && voiceEnabled) welcomed = true;
       if (isTapping) return;
 
-      // Freeze immediately if cursor is over Panda or moving closer within 180px
-      if (e.target.closest("#panda-guide") || (newDist < 180 && newDist <= prevDist + 2)) {
-        cursorActive = false;
-        jumpStart = null;
-        targetX = curX;
-        targetY = curY;
-        el.classList.remove("is-moving");
-        clearTimeout(cursorIdleTimer);
-        return;
-      }
-
+      const SIZE = getSize();
       cursorActive = true;
       jumpStart = null;
-      lerpSpeed = 0.14;
+      lerpSpeed = 0.16;
       clearPoseClasses();
       el.classList.add("is-moving");
-      targetX = clamp(e.clientX + 28, 4, window.innerWidth - SIZE - 4);
-      targetY = clamp(e.clientY + 28, 4, window.innerHeight - SIZE - 4);
+      targetX = clamp(e.clientX + 16, 4, window.innerWidth - SIZE - 4);
+      targetY = clamp(e.clientY + 16, 4, window.innerHeight - SIZE - 4);
 
       clearTimeout(cursorIdleTimer);
       cursorIdleTimer = setTimeout(() => {
         cursorActive = false;
         el.classList.remove("is-moving");
-      }, 900);
+      }, 1500);
     },
     { passive: true }
   );
 
   el.addEventListener("pointerenter", () => {
     if (isTapping) return;
-    cursorActive = false;
-    jumpStart = null;
-    targetX = curX;
-    targetY = curY;
     clearPoseClasses();
     el.classList.add("is-waving");
-    showBubble("Hi! I'm DIGIVOXEL AI — Click to chat!", 2200);
+    showBubble("Explore DIGIVOXEL Services & Work", 2200);
   });
 
   const GREETINGS = [
     "Welcome to DIGIVOXEL — The Voice of Digital.",
-    "50+ Brands & 220+ Projects Delivered.",
+    "10+ Brands & 30+ Projects Delivered.",
     "Explore our Services, Process & Work!",
     "Book a Discovery Call to scale your brand!",
   ];
@@ -898,7 +868,10 @@
 
   el.addEventListener("click", (e) => {
     e.stopPropagation();
-    window.dispatchEvent(new CustomEvent("dv-open-assistant"));
+    greetIdx = (greetIdx + 1) % GREETINGS.length;
+    startJump(curX, curY, 58, 620, true);
+    spawnParticle("✨", 3);
+    showBubble(GREETINGS[greetIdx], 2600);
     if (!welcomed) {
       welcomed = true;
       speak("Hi! Welcome to DIGIVOXEL. Let me guide you!", "welcome");
@@ -909,14 +882,8 @@
   document.addEventListener(
     "click",
     (e) => {
-      if (
-        e.target.closest("#panda-guide") ||
-        e.target.closest("#panda-voice-toggle") ||
-        e.target.closest("#dv-ai-panel") ||
-        e.target.closest(".dv-select") ||
-        e.target.closest("[data-contact-form]")
-      ) return;
-      const clickable = e.target.closest("header nav a, nav a, a[href]");
+      if (e.target.closest("#panda-guide") || e.target.closest("#panda-voice-toggle")) return;
+      const clickable = e.target.closest("a, button, [role='button'], nav *");
       if (!clickable) return;
 
       const SIZE = getSize();
@@ -963,6 +930,9 @@
     { capture: true }
   );
 
+  let lastTiltTransform = "";
+  let lastPandaTransform = "";
+  let lastBubbleTransform = "";
   function tick(now) {
     const SIZE = getSize();
     const r = getWordRect();
@@ -1022,14 +992,16 @@
       }
     }
 
-    tiltEl.style.transform = `perspective(420px) rotateX(${lookTiltX.toFixed(1)}deg) rotateY(${lookTiltY.toFixed(1)}deg) scaleX(${facing})`;
-    el.style.transform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0)`;
+    const tiltTransform = `perspective(420px) rotateX(${lookTiltX.toFixed(1)}deg) rotateY(${lookTiltY.toFixed(1)}deg) scaleX(${facing})`;
+    if (tiltTransform !== lastTiltTransform) { tiltEl.style.transform = tiltTransform; lastTiltTransform = tiltTransform; }
+    const pandaTransform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0)`;
+    if (pandaTransform !== lastPandaTransform) { el.style.transform = pandaTransform; lastPandaTransform = pandaTransform; }
 
-    const heroCopy = r ? document.querySelector(".hero-copy") : null;
-    const minBubbleY = heroCopy ? Math.max(8, heroCopy.getBoundingClientRect().bottom + 8) : 8;
+    const minBubbleY = r && heroCopyDocBottom !== null ? Math.max(8, heroCopyDocBottom - scrollY + 8) : 8;
     const bx = clamp(curX - 24, 8, window.innerWidth - 260);
     const by = clamp(curY - 36, minBubbleY, window.innerHeight - 44);
-    bubble.style.transform = `translate3d(${bx.toFixed(1)}px, ${by.toFixed(1)}px, 0)`;
+    const bubbleTransform = `translate3d(${bx.toFixed(1)}px, ${by.toFixed(1)}px, 0)`;
+    if (bubbleTransform !== lastBubbleTransform) { bubble.style.transform = bubbleTransform; lastBubbleTransform = bubbleTransform; }
 
     if (
       el.classList.contains("is-moving") ||

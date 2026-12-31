@@ -94,33 +94,97 @@ export function initStack(section) {
   loop(section, render);
 }
 
-/* -------- Testimonials: camera flies through a tunnel of photos -------- */
+/* -------- Testimonials: camera flies through a tunnel of client logos --------
+   Deterministic layout (no random placement): logos sit on the left/right
+   walls in fixed-depth rings. Each ring carries at most one card, rings are
+   spaced further apart than any card can appear tall on screen (accounting
+   for perspective scaling at the closest visible depth), and the walls sit
+   outside a clear central corridor reserved for the statistics text
+   (.testimonials .content). Card size and wall distance adapt to the
+   viewport so plates never overlap at any width. */
 export function initTunnel(root) {
   const section = root.closest("section");
   const world = root.querySelector(".tunnel-world");
   const imgs = [...world.querySelectorAll("img")];
-  // duplicate to fill both walls
-  const planes = [];
-  const DEPTH = 3600, GAP = 300;
-  const srcs = imgs.map((i) => i.src);
+  const srcs = imgs.map((i) => i.getAttribute("src") || i.src);
   imgs.forEach((i) => i.remove());
-  let z = 400, n = 0;
-  while (z < DEPTH) {
-    for (const side of [-1, 1]) {
+  if (!srcs.length) return;
+
+  const PERSPECTIVE = 900;                 // matches .testimonials .tunnel CSS
+  const planes = [];
+  let layout = null;
+
+  // Deterministic geometry from the viewport size. Card plates are 4:3.
+  const computeLayout = () => {
+    const vw = innerWidth;
+    const mobile = vw < 810;
+    const cardW = Math.round(Math.min(vw * (mobile ? 0.34 : 0.17), mobile ? 170 : 260));
+    const cardH = Math.round(cardW * 0.75);
+    // Walls clear of the centre: perspective magnifies a card's projected
+    // x-offset by up to ~2.3x at the closest visible depth, so the wall
+    // centre must start well outside the middle corridor for the inner edge
+    // to stay clear even when a plate sweeps past the camera.
+    const clearHalf = vw * (mobile ? 0.32 : 0.34);
+    const wallX = Math.round(clearHalf + cardW * 0.58);
+    // Ring spacing: a ring's screen height is cardH * PERSPECTIVE/(PERSPECTIVE
+    // + d) while its screen spacing to the next ring is ringGap *
+    // PERSPECTIVE/(PERSPECTIVE + d) — the ratio is depth-independent, so a
+    // gap of ~2.7x cardH guarantees separation at every depth while keeping
+    // the tunnel densely filled at all times.
+    const ringGap = Math.round(cardH * 2.7);
+    // Enough rings for every logo to appear during one pass (camera travels
+    // at least srcs.length rings), plus margin for fade-in/out at both ends.
+    const rings = Math.max(srcs.length + 3, Math.ceil(2600 / ringGap) + 1);
+    layout = {
+      cardW, cardH,
+      wallX,
+      ringGap,
+      depth: rings * ringGap,
+    };
+    return layout;
+  };
+
+  const build = () => {
+    const { cardW, cardH, wallX, ringGap, depth } = computeLayout();
+    planes.forEach((pl) => pl.el.remove());
+    planes.length = 0;
+    let n = 0;
+    for (let z = ringGap; z <= depth; z += ringGap) {
+      // Alternate which wall carries the ring's card (deterministic), so the
+      // tunnel zig-zags gently instead of stacking both walls at one depth.
+      const ring = Math.round(z / ringGap);
+      const side = ring % 2 === 0 ? -1 : 1;
       const img = new Image();
       img.src = srcs[n++ % srcs.length];
       img.alt = "";
       img.decoding = "async";
+      img.style.width = `${cardW}px`;
+      img.style.height = `${cardH}px`;
       world.appendChild(img);
-      planes.push({ el: img, side, x: side * (330 + Math.random() * 140), y: -200 + Math.random() * 400, z: z + (side > 0 ? GAP * 0.5 : 0) + (Math.random() - 0.5) * 120 });
+      // Fixed period-4 pattern: side alternates every ring and the vertical
+      // band alternates every two rings, so same-wall neighbours (always two
+      // rings apart) sit in opposite bands ~1.9 card-heights apart and can
+      // never overlap, at any depth.
+      const band = Math.floor(ring / 2) % 2 === 0 ? -1 : 1;
+      planes.push({ el: img, side, x: side * wallX, y: band * cardH * 0.95, z });
     }
-    z += GAP * (0.85 + Math.random() * 0.4);
-  }
+  };
+
+  build();
+  let resizeTimer = 0;
+  const onResize = () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(build, 160);
+  };
+  addEventListener("resize", onResize, { passive: true });
+
   let camZ = 0, mx = 0, my = 0, tmx = 0, tmy = 0;
   section.addEventListener("pointermove", (e) => { tmx = e.clientX / innerWidth * 2 - 1; tmy = e.clientY / innerHeight * 2 - 1; }, { passive: true });
   const render = () => {
+    if (!layout) return;
+    const { cardW, cardH, depth } = layout;
     const p = sectionProgress(section);
-    const target = p * (DEPTH - 700);
+    const target = p * (depth - 900);
     camZ += (target - camZ) * 0.11;
     mx += (tmx - mx) * 0.05; my += (tmy - my) * 0.05;
     world.style.transform = `translate3d(${-mx * 40}px, ${-my * 25}px, 0) rotateY(${mx * 4}deg) rotateX(${-my * 3}deg)`;
@@ -128,10 +192,10 @@ export function initTunnel(root) {
       const d = pl.z - camZ;                       // distance in front of camera
       if (d < -200 || d > 2600) { pl.el.style.visibility = "hidden"; continue; }
       pl.el.style.visibility = "visible";
-      const fog = Math.exp(-((d * 0.00075) ** 2));  // exp² fog
+      const fog = Math.exp(-((d * 0.00045) ** 2));  // exp² fog (softened: mid-depth plates stay readable)
       const near = clamp((d + 200) / 300);
       pl.el.style.opacity = (fog * near).toFixed(3);
-      pl.el.style.transform = `translate3d(${pl.x - 120}px, ${pl.y - 90}px, ${-d}px) rotateY(${pl.side * -62}deg)`;
+      pl.el.style.transform = `translate3d(${pl.x - cardW / 2}px, ${pl.y - cardH / 2}px, ${-d}px) rotateY(${pl.side * -62}deg)`;
     }
   };
   loop(section, render);

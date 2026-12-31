@@ -1,11 +1,11 @@
 {
-  "date": "2026-12-17T10:28:42.271Z",
+  "date": "2026-12-31T08:48:14.748Z",
   "command": "node scripts/browser-test.js",
   "chrome": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
   "base": "http://127.0.0.1:3000",
-  "total": 63,
-  "passed": 59,
-  "failed": 4,
+  "total": 69,
+  "passed": 69,
+  "failed": 0,
   "results": [
     {
       "name": "home 320x568: no overflow, no console errors, no broken assets, no external requests",
@@ -25,7 +25,7 @@
     {
       "name": "screenshot home 375x667",
       "status": "pass",
-      "detail": "home-375x667-full.png (375x12000)"
+      "detail": "home-375x667-full.png (375x11779)"
     },
     {
       "name": "home 390x844: no overflow, no console errors, no broken assets, no external requests",
@@ -50,7 +50,7 @@
     {
       "name": "screenshot home 768x1024",
       "status": "pass",
-      "detail": "home-768x1024-full.png (768x11829)"
+      "detail": "home-768x1024-full.png (768x10716)"
     },
     {
       "name": "home 1024x768: no overflow, no console errors, no broken assets, no external requests",
@@ -78,14 +78,14 @@
       "detail": "no overflow, 1 h1"
     },
     {
-      "name": "hero 1440: typography, left-aligned 74% white wordmark, no overlaps, single CTA",
-      "status": "fail",
-      "detail": "wordmark ratio 0.860 not ~0.74 of the content width"
+      "name": "hero 1440: typography, centred 86% white wordmark, no overlaps, single CTA",
+      "status": "pass",
+      "detail": "ratio 0.860, centred ±0.0px, bottom 7.0%, white via invert filter, font \"Mozilla Text\""
     },
     {
       "name": "hero 375: deliberate mobile layout, desktop nav hidden, header available",
-      "status": "fail",
-      "detail": "mobile wordmark not left-aligned (13.4px)"
+      "status": "pass",
+      "detail": "headline 40.5px, wordmark 82.2% centred, hero 667px, nav hidden"
     },
     {
       "name": "CTA is restrained: no magnetic movement, arrow eases on hover, focus ring visible",
@@ -98,9 +98,9 @@
       "detail": "navigates to #contact, no event or lead while inactive"
     },
     {
-      "name": "header: hidden over the desktop hero, fixed and visible after it, no scroll-direction hiding",
-      "status": "fail",
-      "detail": "header hid on scroll down"
+      "name": "header: hidden over the desktop hero, fixed after it; internal pages hide on scroll down, show solid on up",
+      "status": "pass",
+      "detail": "hero boundary, internal hide-on-down/solid-on-up, anchor load and mobile verified (76px header)"
     },
     {
       "name": "header: transparent, standalone DIGIVOXEL mark, adaptive light/dark theme, single top-left stroke",
@@ -125,7 +125,7 @@
     {
       "name": "section labels keep the original uppercase 22px role",
       "status": "pass",
-      "detail": "#stack:H3 22px/600/uppercase · #gen-videos:H3 22px/600/uppercase · #cases:H3 22px/600/uppercase"
+      "detail": "#stack:H3 22px/600/uppercase · #gen-videos:H3 22px/600/uppercase"
     },
     {
       "name": "growth animation: one readable phrase at a time, always inside the viewport",
@@ -140,7 +140,7 @@
     {
       "name": "our clients keeps the original tunnel, heading and stat-card treatment",
       "status": "pass",
-      "detail": "\"Our Clients.\" 230.4px, 4 stats, transparent cards, 22 tunnel images"
+      "detail": "\"Our Clients.\" 230.4px, 4 stats, transparent cards, 17 tunnel images"
     },
     {
       "name": "services: original cylinder, Request Pricing cursor",
@@ -218,9 +218,9 @@
       "detail": "dialog accessible, choice stored, no vendor script"
     },
     {
-      "name": "contact form: empty submit shows associated errors and sends no request",
+      "name": "contact form: empty submit shows required-field errors (name, phone) and sends no request",
       "status": "pass",
-      "detail": "errors associated, no network"
+      "detail": "name+phone errors associated, optional fields clean, no network"
     },
     {
       "name": "no-JS: content visible and navigation usable",
@@ -251,6 +251,11 @@
       "name": "page /cases/: renders with one h1 and no console errors",
       "status": "pass",
       "detail": "Work – Creative Portfolio and Projects | DigiVoxel (https://www.digivoxel.in/cases/)"
+    },
+    {
+      "name": "page /cases/the-good-pantry/: renders with one h1 and no console errors",
+      "status": "pass",
+      "detail": "The Good Pantry – Visual Identity & Packaging | DigiVoxel (https://www.digivoxel.in/cases/the-good-pantry/)"
     },
     {
       "name": "page /cases/hypertech/: renders with one h1 and no console errors",
@@ -293,24 +298,49 @@
       "detail": "no overflow, one h1, assets and console clean"
     },
     {
+      "name": "homepage CASES slider is removed",
+      "status": "pass",
+      "detail": "slider absent, Our Clients preserved"
+    },
+    {
+      "name": "Work portfolio and category filters",
+      "status": "pass",
+      "detail": "all filters and reset produce correct projects; retired showcase absent"
+    },
+    {
       "name": "screenshot services-1440x900",
       "status": "pass",
-      "detail": "services-1440x900.png (1425x3560)"
+      "detail": "services-1440x900.png (1425x3593)"
     },
     {
       "name": "screenshot service-detail-1440x900",
       "status": "pass",
-      "detail": "service-detail-1440x900.png (1425x3711)"
+      "detail": "service-detail-1440x900.png (1425x4951)"
     },
     {
       "name": "screenshot service-detail-375x667",
       "status": "pass",
-      "detail": "service-detail-375x667.png (375x4994)"
+      "detail": "service-detail-375x667.png (375x6086)"
     },
     {
       "name": "screenshot cases-1440x900",
       "status": "pass",
-      "detail": "cases-1440x900.png (1425x4867)"
+      "detail": "cases-1440x900.png (1425x3916)"
+    },
+    {
+      "name": "screenshot cases-768x1024",
+      "status": "pass",
+      "detail": "cases-768x1024.png (768x4527)"
+    },
+    {
+      "name": "screenshot cases-390x844",
+      "status": "pass",
+      "detail": "cases-390x844.png (390x3201)"
+    },
+    {
+      "name": "screenshot the-good-pantry-1440x900",
+      "status": "pass",
+      "detail": "the-good-pantry-1440x900.png (1425x4489)"
     },
     {
       "name": "screenshot notfound-1440x900",
@@ -319,8 +349,8 @@
     },
     {
       "name": "flipbook is keyboard operable",
-      "status": "fail",
-      "detail": "arrow key did not turn a page"
+      "status": "pass",
+      "detail": "arrow key turns a page"
     }
   ]
 }

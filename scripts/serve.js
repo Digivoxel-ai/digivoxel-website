@@ -4,7 +4,8 @@ const fs = require("fs");
 const path = require("path");
 
 const ROOT = path.join(__dirname, "..", "site");
-const PORT = Number(process.argv[2] || process.env.PORT || 3000);
+const requestedPort = process.argv[2] || process.env.PORT;
+const PORT = Number(requestedPort || 3000);
 const TYPES = {
   ".html": "text/html; charset=utf-8", ".mjs": "text/javascript", ".js": "text/javascript",
   ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png",
@@ -24,7 +25,7 @@ function resolve(urlPath) {
   return null;
 }
 
-http.createServer((req, res) => {
+const server = http.createServer((req, res) => {
   const u = new URL(req.url, "http://x");
   const urlPath = u.pathname;
   let file = resolve(urlPath), status = 200;
@@ -53,4 +54,16 @@ http.createServer((req, res) => {
   }
   res.writeHead(status, { "Cache-Control": "no-cache", "Content-Type": type, "Content-Length": stat.size, "Accept-Ranges": "bytes" });
   fs.createReadStream(file).pipe(res);
-}).listen(PORT, () => console.log(`Serving http://localhost:${PORT}`));
+});
+
+server.on("error", (error) => {
+  if (error.code === "EADDRINUSE" && !requestedPort && error.port === PORT) {
+    console.log(`Port ${PORT} is in use. Choosing an available port.`);
+    server.listen(0);
+    return;
+  }
+  console.error(`Could not start the preview: ${error.message}`);
+  process.exitCode = 1;
+});
+server.on("listening", () => console.log(`Serving http://localhost:${server.address().port}`));
+server.listen(PORT);

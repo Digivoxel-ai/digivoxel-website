@@ -98,6 +98,14 @@ export function initFlipbook(root) {
   stage.addEventListener("pointerup", end);
   stage.addEventListener("pointercancel", end);
   stage.addEventListener("lostpointercapture", end);
+  // Keyboard turning, as advertised in the flipbook's aria-label. Arrow keys
+  // move one whole page from the current target and pause auto-turning.
+  root.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    e.preventDefault();
+    pauseAutoUntil = performance.now() + 4500;
+    target = clamp(e.key === "ArrowRight" ? Math.floor(target) + 1 : Math.ceil(target) - 1, 0, count);
+  });
 
   let s = 0;
   runWhileVisible(root, (dt) => {
@@ -135,6 +143,9 @@ export function initFlipbook(root) {
 
 /* ---------------- Video gallery: hover fans cards in 3D, click opens one ---------------- */
 export function initVideoGallery(root) {
+  // Posters are applied only when the gallery initialises (near the viewport),
+  // instead of competing with critical hero resources during first load.
+  root.querySelectorAll("video[data-poster]").forEach((v) => { v.poster = v.dataset.poster; });
   const wrap = root.querySelector(".vgal-items");
   const items = [...wrap.children];
   const N = items.length;

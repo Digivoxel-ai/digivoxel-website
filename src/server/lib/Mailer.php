@@ -46,6 +46,9 @@ final class Mailer
             $mail->Body = $this->htmlBody($lead, $reference, $createdAtUtc);
             $mail->AltBody = $this->textBody($lead, $reference, $createdAtUtc);
             $mail->addReplyTo((string) $lead['email'], (string) $lead['name']);
+            if (!filter_var((string) ($lead['email'] ?? ''), FILTER_VALIDATE_EMAIL)) {
+                $mail->clearReplyTos();
+            }
 
             if ($transport === 'capture') {
                 // Fictional addresses: capture can never address a real inbox.

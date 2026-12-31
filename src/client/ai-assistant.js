@@ -76,6 +76,7 @@
     "we", "what", "when", "where", "which", "who", "why", "with", "you", "your",
     "me", "my", "tell", "can", "could", "would", "about", "explain", "show",
     "give", "do", "does", "did", "please", "today", "write", "any", "some", "all", "more",
+    "want", "know", "need", "like",
   ]);
 
   let kbIndex = null;
@@ -605,6 +606,61 @@
       saveState();
       return {
         text: "Our purpose is to help businesses stand out, scale faster, and lead their market through bold strategy, powerful design, innovative technology, and intelligent marketing — guided by Never generic, Data first, Precision, Transparency, and Predictable growth.",
+        navKey: "about-values",
+        confidence: 0.96,
+      };
+    }
+
+    // 5d. Founder & Team
+    if (
+      low.includes("founder") ||
+      low.includes("ceo") ||
+      low.includes("owner") ||
+      low.includes("who started") ||
+      low.includes("who runs") ||
+      /\bteam\b/.test(low)
+    ) {
+      executeControlledNav("about");
+      state.context = { lastTopic: "Founder & Team", lastCategory: "about", lastEntities: [], lastDocId: "faq-founder-team" };
+      saveState();
+      return {
+        text: "DIGIVOXEL was founded by Rajveer. Today, DIGIVOXEL operates as a dedicated team of designers, editors, video generators and developers who launch every campaign with close attention to detail.",
+        navKey: "about",
+        confidence: 0.98,
+      };
+    }
+
+    // 5e. Pricing & Proposals
+    if (low.includes("pricing") || low.includes("price") || low.includes("cost") || low.includes("budget") || low.includes("fee") || low.includes("charges")) {
+      executeControlledNav("contact");
+      state.context = { lastTopic: "Pricing", lastCategory: "faq", lastEntities: [], lastDocId: "faq-pricing" };
+      saveState();
+      return {
+        text: "The exact scope, deliverables, timeline, and fees of any engagement are agreed with the client in writing before work begins. Share your goals with us and we'll prepare a tailored proposal.",
+        navKey: "contact",
+        confidence: 0.96,
+      };
+    }
+
+    // 5f. Startups & Industries
+    if (low.includes("startup") || low.includes("small business") || low.includes("industr") || low.includes("who do you work with")) {
+      executeControlledNav("about");
+      state.context = { lastTopic: "Startups & Industries", lastCategory: "faq", lastEntities: [], lastDocId: "faq-who-we-work-with" };
+      saveState();
+      return {
+        text: "We have worked with 50+ brands across multiple industries, including brand, ecommerce, service businesses, startups, and local businesses across India.",
+        navKey: "about",
+        confidence: 0.96,
+      };
+    }
+
+    // 5g. What makes DIGIVOXEL different
+    if (low.includes("different") || low.includes("unique") || low.includes("why digivoxel") || low.includes("why choose") || low.includes("sets you apart")) {
+      executeControlledNav("about-values");
+      state.context = { lastTopic: "What Makes DIGIVOXEL Different", lastCategory: "faq", lastEntities: [], lastDocId: "faq-difference" };
+      saveState();
+      return {
+        text: "Every brand gets a strategy built from scratch — never a template. Our guiding principles are Never generic, Data first, Precision, Transparency, and Predictable growth.",
         navKey: "about-values",
         confidence: 0.96,
       };

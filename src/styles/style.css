@@ -2544,7 +2544,7 @@ a.svc-example-label:hover { text-decoration: underline; text-underline-offset: 3
 .contact-privacy { grid-area: privacy; margin: 0; max-width: none; }
 .contact .field { margin: 0; }
 .contact-form .btn { min-height: 50px; }
-.contact .field textarea { height: 90px; min-height: 90px; line-height: 28px; background: repeating-linear-gradient(transparent 0 27px, rgba(255,255,255,.16) 27px 28px); }
+.contact .field textarea { height: 44px; min-height: 44px; max-height: 220px; padding: 10px 0 10px; line-height: 24px; overflow-y: auto; background: transparent; border-bottom: 1px solid rgba(255,255,255,.24); }
 .contact-submit-actions .status { min-height: 18px; margin-top: 10px; font-size: 13px; line-height: 19px; }
 .contact-details h3 { margin: 0 0 8px; font: 600 16px var(--f-head); }
 .contact-details a { display: block; overflow-wrap: anywhere; color: var(--orange); font: 600 clamp(15px, 1.3vw, 17px)/1.45 var(--f-head); }
@@ -2561,7 +2561,7 @@ a.svc-example-label:hover { text-decoration: underline; text-underline-offset: 3
 .contact .sub { font-size: clamp(18px, 1.5vw, 27px); }
 .contact .field label { font-size: clamp(13px, .9vw, 16px); }
 .contact .field input, .contact .field select, .contact .field textarea { font-size: clamp(16px, 1.05vw, 19px); }
-.contact .field textarea { height: 100px; min-height: 100px; line-height: 28px; background: repeating-linear-gradient(transparent 0 27px, rgba(255,255,255,.16) 27px 28px); }
+.contact .field textarea { height: 44px; min-height: 44px; max-height: 220px; padding: 10px 0 10px; line-height: 24px; overflow-y: auto; background: transparent; border-bottom: 1px solid rgba(255,255,255,.24); }
 .contact-submit-actions .btn { min-width: clamp(220px, 18vw, 300px); height: 60px; min-height: 60px; font-size: 15px; }
 .contact-details h3 { font-size: clamp(17px, 1.2vw, 20px); }
 .contact-details a { font-size: clamp(16px, 1.2vw, 20px); }

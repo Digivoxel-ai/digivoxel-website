@@ -27,7 +27,7 @@
 <link rel="preload" href="/assets/img/panda-christmas.webp" as="image" type="image/webp" fetchpriority="high">
 <link rel="preload" href="/assets/img/hero-sm.webp" as="image" type="image/webp" media="(max-width: 809.98px)" fetchpriority="high">
 <link rel="preload" href="/assets/img/hero.webp" as="image" type="image/webp" media="(min-width: 810px)" fetchpriority="high">
-<link rel="stylesheet" href="/assets/css/style.css?v=223380346e">
+<link rel="stylesheet" href="/assets/css/style.css?v=feb8dc5f61">
 <link rel="stylesheet" href="/assets/css/consent.css?v=5345e8f334">
 <link rel="stylesheet" href="/assets/css/ai-assistant.css?v=e8562f2cf9">
 <script>document.documentElement.classList.remove("no-js");document.documentElement.classList.add("js");setTimeout(function(){if(!window.__dvMainLoaded)document.documentElement.classList.add("reveal-fallback");},3000);</script>
@@ -359,12 +359,12 @@
       <div class="contact-grid">
         <div class="field field--name" data-reveal>
           <label for="f-name">Name <span class="req" aria-hidden="true">*</span></label>
-          <input id="f-name" name="name" type="text" required autocomplete="name" placeholder="Your name" maxlength="100" aria-describedby="err-name">
+          <input id="f-name" name="name" type="text" required autocomplete="name" placeholder="Your name" maxlength="100" aria-describedby="err-name" pattern="[A-Za-z ]+" title="Letters only">
           <p class="field-error" id="err-name" data-error-for="name"></p>
         </div>
         <div class="field field--phone" data-reveal>
           <label for="f-phone">Phone number <span class="req" aria-hidden="true">*</span></label>
-          <input id="f-phone" name="phone" type="tel" required autocomplete="tel" placeholder="+91 Your number" maxlength="30" aria-describedby="err-phone">
+          <input id="f-phone" name="phone" type="tel" required autocomplete="tel" placeholder="Your phone number" maxlength="15" aria-describedby="err-phone" inputmode="numeric" pattern="[0-9]+" title="Numbers only">
           <p class="field-error" id="err-phone" data-error-for="phone"></p>
         </div>
         <div class="field field--email" data-reveal>
@@ -382,7 +382,7 @@
         </div>
         <div class="field field--message" data-reveal>
           <label for="f-msg">Message <span class="opt">(optional)</span></label>
-          <textarea id="f-msg" name="message" placeholder="Tell us about your project" maxlength="4000" aria-describedby="err-message"></textarea>
+          <textarea id="f-msg" name="message" rows="1" placeholder="Tell us about your project" maxlength="1000" aria-describedby="err-message"></textarea>
           <p class="field-error" id="err-message" data-error-for="message"></p>
         </div>
         <div class="contact-submit-actions" data-reveal>
@@ -500,7 +500,7 @@
   </div>
 </div>
 <script src="/assets/js/consent-core.js?v=0bb7bec2b1"></script>
-<script type="module" src="/assets/js/main.js?v=9bf0f3662b"></script>
+<script type="module" src="/assets/js/main.js?v=2cce689191"></script>
 <script src="/assets/js/panda-guide.js?v=da0c872e2d" defer fetchpriority="high"></script>
 <script src="/assets/js/ai-assistant.js?v=ddd0de8512" defer></script>
 </body>

@@ -11,8 +11,8 @@ function form({ business, services }) {
   return `<div class="contact-form-shell" data-contact-shell>
     <form class="contact-form" data-contact-form action="/contact.php" method="post">
       <div class="contact-grid">
-        ${field({ id: "f-name", name: "name", label: "Name", required: true, autocomplete: "name", placeholder: "Your name", maxlength: 100, mod: "field--name" })}
-        ${field({ id: "f-phone", name: "phone", label: "Phone number", type: "tel", required: true, autocomplete: "tel", placeholder: "+91 Your number", maxlength: 30, mod: "field--phone" })}
+        ${field({ id: "f-name", name: "name", label: "Name", required: true, autocomplete: "name", placeholder: "Your name", maxlength: 100, extra: ' pattern="[A-Za-z ]+" title="Letters only"', mod: "field--name" })}
+        ${field({ id: "f-phone", name: "phone", label: "Phone number", type: "tel", required: true, autocomplete: "tel", placeholder: "Your phone number", maxlength: 15, extra: ' inputmode="numeric" pattern="[0-9]+" title="Numbers only"', mod: "field--phone" })}
         ${field({ id: "f-email", name: "email", label: "Email", type: "email", autocomplete: "email", placeholder: "you@company.com", maxlength: 254, mod: "field--email" })}
         <div class="field field--service" data-reveal>
           <label for="f-service">Service <span class="opt">(optional)</span></label>
@@ -24,7 +24,7 @@ function form({ business, services }) {
         </div>
         <div class="field field--message" data-reveal>
           <label for="f-msg">Message <span class="opt">(optional)</span></label>
-          <textarea id="f-msg" name="message" placeholder="Tell us about your project" maxlength="4000" aria-describedby="err-message"></textarea>
+          <textarea id="f-msg" name="message" rows="1" placeholder="Tell us about your project" maxlength="1000" aria-describedby="err-message"></textarea>
           <p class="field-error" id="err-message" data-error-for="message"></p>
         </div>
         <div class="contact-submit-actions" data-reveal>

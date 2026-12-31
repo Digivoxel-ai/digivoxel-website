@@ -82,6 +82,8 @@
   let kbIndex = null;
   let voiceMap = null;
   let currentBotAudio = null;
+  const sharedBotAudio = typeof Audio !== "undefined" ? new Audio() : null;
+  if (sharedBotAudio) sharedBotAudio.preload = "auto";
   let state = loadState();
   let recognition = null;
   let isListening = false;
@@ -291,33 +293,43 @@
     } catch {}
   }
 
-  async function speakText(text) {
+  function speakText(text) {
     if (!isVoiceEnabled() || !text) return;
     stopSpeaking();
-    try {
-      if (!voiceMap) await ensureKB();
-      if (voiceMap) {
-        const key = String(text || "").replace(/\s+/g, " ").trim().toLowerCase();
-        const url = key ? voiceMap[key] : "";
-        if (url) {
-          const audio = new Audio(url);
-          currentBotAudio = audio;
-          audio.volume = 0.96;
-          audio.onplay = () => setVoiceBarState("speaking", "DIGIVOXEL AI is speaking...");
-          audio.onended = () => {
-            if (currentBotAudio === audio) currentBotAudio = null;
-            if (!isListening) setVoiceBarState("idle", "");
-          };
-          audio.onerror = () => {
-            if (currentBotAudio === audio) currentBotAudio = null;
-            if (!isListening) setVoiceBarState("idle", "");
-          };
-          setVoiceBarState("speaking", "DIGIVOXEL AI is speaking...");
-          await audio.play();
-          return;
-        }
+    const key = String(text || "").replace(/\s+/g, " ").trim().toLowerCase();
+    const url = voiceMap && key ? voiceMap[key] : "";
+    if (url && sharedBotAudio) {
+      currentBotAudio = sharedBotAudio;
+      sharedBotAudio.src = url;
+      sharedBotAudio.currentTime = 0;
+      sharedBotAudio.volume = 0.96;
+      sharedBotAudio.onplay = () => setVoiceBarState("speaking", "DIGIVOXEL AI is speaking...");
+      sharedBotAudio.onended = () => {
+        if (currentBotAudio === sharedBotAudio) currentBotAudio = null;
+        if (!isListening) setVoiceBarState("idle", "");
+      };
+      sharedBotAudio.onerror = () => {
+        if (currentBotAudio === sharedBotAudio) currentBotAudio = null;
+        if (!isListening) setVoiceBarState("idle", "");
+      };
+      setVoiceBarState("speaking", "DIGIVOXEL AI is speaking...");
+      const p = sharedBotAudio.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(() => {
+          if (currentBotAudio === sharedBotAudio) currentBotAudio = null;
+          speakWithTTS(text);
+        });
       }
-    } catch {}
+      return;
+    }
+    if (!voiceMap) {
+      ensureKB().then(() => {
+        const retryUrl = voiceMap && key ? voiceMap[key] : "";
+        if (retryUrl) speakText(text);
+        else speakWithTTS(text);
+      });
+      return;
+    }
     speakWithTTS(text);
   }
 

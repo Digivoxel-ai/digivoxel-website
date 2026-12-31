@@ -1,22 +1,24 @@
-// About page. Verified company information only: no invented founder, dates,
-// staff counts, awards or performance claims. Founder data is supplied later.
+// About page V2 — owner-approved editorial direction (see DigiVoxel_About_V2 kit).
+// Verified company information only: no invented founder, dates, staff counts,
+// awards or performance claims. Conceptual artwork is decorative (empty alt).
+// The client strip is one continuous horizontal ticker (owner override):
+// no 3D, no carousel/paging — CSS-driven seamless loop with a Pause/Play
+// control; homepage clients animation is untouched by this change.
 const { escapeHtml: e } = require("../lib/html");
 const { img } = require("../lib/media");
-const { techSm } = require("../components/decor");
-const portfolio = require("../content/portfolio");
+const clientsAll = require("../content/clients");
 
-// Replace these fields with approved information, set publicationApproved to
-// true, and the founder card becomes the verified editorial profile.
-const founder = {
-  name: "",
-  designation: "",
-  portrait: "",
-  portraitAlt: "",
-  biography: "",
-  statement: "",
-  linkedinUrl: "",
-  publicationApproved: false,
-};
+const V2 = "/assets/img/about/v2/";
+const art = (name, extra = {}) =>
+  img({
+    src: `${V2}${name}-1536.webp`,
+    alt: "",
+    srcset: `${V2}${name}-768.webp 768w, ${V2}${name}-1536.webp 1536w`,
+    sizes: extra.sizes || "(max-width: 809.98px) 100vw, 1200px",
+    loading: "lazy",
+    width: 1536,
+    height: 1024,
+  });
 
 module.exports = function company(ctx) {
   const { layout, business, services, sameAs } = ctx;
@@ -25,7 +27,7 @@ module.exports = function company(ctx) {
   const bySlug = Object.fromEntries(services.map((s) => [s.slug, s]));
   const serviceLink = (slug) => {
     const s = bySlug[slug];
-    return s ? `<a class="about-service-link" href="/services/${e(s.slug)}/">${e(s.name)}<span aria-hidden="true">↗</span></a>` : "";
+    return s ? `<a class="about2-service-link" href="/services/${e(s.slug)}/">${e(s.name)}<span aria-hidden="true"> ↗</span></a>` : "";
   };
   const organization = {
     "@type": "Organization",
@@ -50,148 +52,174 @@ module.exports = function company(ctx) {
       { "@type": "ListItem", position: 2, name: "About", item: `${ORIGIN}${path}` },
     ],
   };
-  const capabilities = [
-    { n: "01", title: "Strategy", copy: "We start with the business, the market and the audience so every creative and media decision has a reason behind it.", links: ["brand-strategy", "media-planning"] },
-    { n: "02", title: "Design", copy: "We build recognition, character and consistency across the moments where your brand is seen and used.", links: ["branding", "visual-identity"] },
-    { n: "03", title: "Growth", copy: "We connect channels, content and measurement so the work reaches relevant people and gets better over time.", links: ["digital-marketing", "seo", "performance-marketing", "social-media-marketing"] },
+
+  const capabilityRows = [
+    {
+      title: "Find the voice.",
+      copy: "Define what makes the brand relevant, distinctive and worth paying attention to.",
+      links: ["brand-strategy", "media-planning"],
+    },
+    {
+      title: "Give it form.",
+      copy: "Turn a clear point of view into a visual identity people can recognize and remember.",
+      links: ["branding", "visual-identity"],
+    },
+    {
+      title: "Make it travel.",
+      copy: "Carry that identity into the right channels, campaigns and conversations.",
+      links: ["digital-marketing", "performance-marketing", "social-media-marketing", "seo"],
+    },
   ];
-  const process = [
-    ["Discover", "Understand the business, audience, challenges and objectives."],
-    ["Strategize", "Define the direction, priorities, messaging and channels."],
-    ["Execute", "Bring strategy to life through design, content and implementation."],
-    ["Optimize", "Review performance, learn from the results and improve where needed."],
-  ];
-  const values = [
-    ["Clarity", "We explain what we are doing and why, in plain language."],
-    ["Craft", "We care about the details in design, content and implementation."],
-    ["Honesty", "We communicate what worked, what did not and what can be improved."],
-  ];
-  const founderCard = founder.publicationApproved
-    ? `<div class="about-founder-card">
-        <figure class="about-founder-portrait">${founder.portrait ? img({ src: founder.portrait, alt: founder.portraitAlt }) : ""}</figure>
-        <div class="about-founder-copy">
-          <h3>${e(founder.name)}</h3>
-          <p class="about-founder-role">${e(founder.designation)}</p>
-          <p>${e(founder.biography)}</p>
-          ${founder.statement ? `<blockquote>${e(founder.statement)}</blockquote>` : ""}
-          ${founder.linkedinUrl ? `<a class="about-service-link" href="${e(founder.linkedinUrl)}" target="_blank" rel="noopener noreferrer">LinkedIn<span aria-hidden="true">↗</span></a>` : ""}
-        </div>
-      </div>`
-    : "";
+
 
   const html = `${layout.head({
-    title: "About DigiVoxel – Digital Marketing Agency in Hyderabad",
-    description: "About DigiVoxel: a creative and digital growth agency in Hyderabad working across brand strategy, design, marketing and media planning.",
+    title: "About DigiVoxel | Creative & Digital Growth Agency, Hyderabad",
+    description: "Meet DigiVoxel, a Hyderabad creative and digital growth agency connecting brand strategy, design, media and marketing. Explore our approach and work.",
     path,
     schema: [{ "@context": "https://schema.org", "@graph": [organization, crumbs] }],
   })}
-<body>
+<body class="about2-body">
 ${layout.sprite}
 ${layout.header({ current: path })}
-<main id="main" class="page-top about-page">
-  <div class="container">
-    <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><span aria-current="page">About</span></li></ol></nav>
+<main id="main" class="about2">
+  <nav class="breadcrumb about2-crumb" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><span aria-current="page">About</span></li></ol></nav>
 
-    <header class="about-hero">
-      <div class="about-hero-copy" data-reveal>
-        <p class="about-label">About DigiVoxel</p>
-        <h1 class="about-title">We think differently.<br>We create with purpose<span class="dot">.</span></h1>
-        <p class="about-lede">DigiVoxel is a creative and digital growth agency bringing strategy, design, marketing and media together to help businesses build meaningful brands and stronger digital experiences.</p>
+  <!-- HERO -->
+  <section class="about2-hero" aria-labelledby="about2-hero-title">
+    <div class="about2-wrap about2-hero-grid">
+      <div class="about2-hero-copy">
+        <p class="about2-label"><span aria-hidden="true">■</span> About DigiVoxel</p>
+        <h1 id="about2-hero-title" class="about2-hero-title">The world<br>is loud.<br><span class="about2-accent">Be heard.</span></h1>
       </div>
-      <div class="about-hero-art" aria-hidden="true" data-reveal="scale">
-        <figure class="about-art about-art--main">${img({ src: "/assets/img/gen/01.jpg", alt: "", loading: "eager" })}<figcaption>Creative direction</figcaption></figure>
-        <figure class="about-art about-art--small">${img({ src: "/assets/img/gen/05.jpg", alt: "" })}<figcaption>Design · Growth</figcaption></figure>
+      <div class="about2-hero-side">
+        <p class="about2-hero-lede">DigiVoxel is a creative and digital growth agency in Hyderabad. We connect brand strategy, design, media and marketing to help businesses communicate with clarity.</p>
+        <a class="about2-cta-btn" href="/cases/" data-track="cta" data-action="work" data-placement="content">Explore our work <span aria-hidden="true">↗</span></a>
       </div>
-    </header>
+    </div>
+    <div class="about2-wrap">
+      <video class="about2-hero-video" width="1600" height="900" controls playsinline preload="none"
+        poster="${V2}hero-video-poster.webp" aria-label="About DigiVoxel video">
+        <source src="/assets/video/about-digivoxel.mp4" type="video/mp4">
+        <a href="/assets/video/about-digivoxel.mp4">Download the DigiVoxel video</a>
+      </video>
+      <p class="about2-caption">Based in Hyderabad, India</p>
+    </div>
+  </section>
 
-    <section class="about-philosophy" aria-labelledby="about-philosophy-title">
-      <p class="about-label">Our philosophy</p>
-      <div class="about-philosophy-grid">
-        <h2 id="about-philosophy-title" data-reveal>Good work starts with better questions<span class="dot">.</span></h2>
-        <p data-reveal>We start with your business, your audience and the problem you are trying to solve. By connecting strategy, creative thinking and technology, we build experiences that have a clear purpose.</p>
+  <!-- WHO WE ARE -->
+  <section class="about2-manifesto" aria-labelledby="about2-manifesto-title">
+    <div class="about2-wrap about2-manifesto-grid">
+      <div>
+        <p class="about2-label about2-label--dark"><span aria-hidden="true">■</span> Who we are</p>
+        <h2 id="about2-manifesto-title" class="about2-h2 about2-h2--dark">Noise is easy.<br>Meaning is<br><span class="about2-accent">earned.</span></h2>
+        <p class="about2-bodycopy">A brand is not just how it looks. It is what people understand, remember and choose. We start with the right questions, then turn the answers into a connected brand experience.</p>
+        <p class="about2-bodycopy">Our belief is simple: strategy sets the direction, creativity gives it character, and measurement keeps us honest.</p>
       </div>
-    </section>
+      <div class="about2-manifesto-side">
+        <figure class="about2-art">${art("brand-story", { sizes: "(max-width: 809.98px) 100vw, 560px" })}</figure>
+        <div class="about2-guides">
+          <h3 class="about2-guides-title">What guides us</h3>
+          <ul class="about2-guides-list">
+            <li><span aria-hidden="true">↳</span> Ask better questions.</li>
+            <li><span aria-hidden="true">↳</span> Make intentional choices.</li>
+            <li><span aria-hidden="true">↳</span> Learn from the result.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
 
-    ${founderCard ? `<section class="about-founder" aria-labelledby="about-founder-title">
-      <p class="about-label">The people behind the work</p>
-      <h2 id="about-founder-title" data-reveal>Meet our founder<span class="dot">.</span></h2>
-      ${founderCard}
-    </section>` : ""}
+  <!-- CAPABILITIES -->
+  <section class="about2-capabilities" aria-labelledby="about2-capabilities-title">
+    <div class="about2-wrap">
+      <p class="about2-label"><span aria-hidden="true">■</span> What we do</p>
+      <h2 id="about2-capabilities-title" class="about2-h2">One voice.<br><span class="about2-h2-light">Many ways to reach people.</span></h2>
+      <div class="about2-cap-grid">
+        <figure class="about2-art about2-cap-art">${art("creative-disciplines", { sizes: "(max-width: 809.98px) 100vw, 480px" })}</figure>
+        <div class="about2-cap-rows">
+          ${capabilityRows.map((r) => `<article class="about2-cap-row">
+            <h3 class="about2-cap-title">${e(r.title)}</h3>
+            <p class="about2-cap-copy">${e(r.copy)}</p>
+            <div class="about2-cap-links">${r.links.map(serviceLink).join("")}</div>
+          </article>`).join("\n          ")}
+          <p class="about2-cap-all"><a class="about2-cap-all-link" href="/services/">See all our services <span aria-hidden="true">↗</span></a></p>
+        </div>
+      </div>
+    </div>
+  </section>
 
-    <section class="about-capabilities" aria-labelledby="about-capabilities-title">
-      <p class="about-label">Connected capabilities</p>
-      <h2 id="about-capabilities-title" data-reveal>Different disciplines.<br>One direction<span class="dot">.</span></h2>
-      <p class="about-section-lede">Strategy, design and growth work better when they work together.</p>
-      <div class="about-capability-list">
-        ${capabilities.map((c) => `<article class="about-capability" data-reveal>
-          <span class="about-capability-n">${c.n}</span>
-          <h3>${e(c.title)}</h3>
-          <p>${e(c.copy)}</p>
-          <div class="about-service-links">${c.links.map(serviceLink).join("")}</div>
-        </article>`).join("\n        ")}
+  <!-- SELECTED WORK -->
+  <section class="about2-work" aria-labelledby="about2-work-title">
+    <div class="about2-wrap">
+      <div class="about2-work-head">
+        <div>
+          <p class="about2-label about2-label--dark"><span aria-hidden="true">■</span> Selected work</p>
+          <h2 id="about2-work-title" class="about2-h2 about2-h2--dark">The idea, in the<br>world.</h2>
+        </div>
+        <a class="about2-work-link about2-work-link--dark" href="/cases/">Explore our portfolio <span aria-hidden="true">↗</span></a>
       </div>
-    </section>
+      <div class="about2-work-grid">
+        <a class="about2-work-card about2-work-card--main" href="/cases/the-good-pantry/">
+          <figure><img src="/assets/img/about/v2/pantry-packaging-band.webp" alt="The Good Pantry mustard oil bottle in a flowering field" width="560" height="709" loading="lazy" decoding="async"></figure>
+          <span class="about2-work-meta"><span class="about2-work-name">The Good Pantry</span><span class="about2-work-arrow" aria-hidden="true">↗</span></span>
+          <span class="about2-work-sub">Visual identity / Packaging</span>
+        </a>
+        <div class="about2-work-side">
+          <a class="about2-work-card" href="https://www.mywoah.com/" target="_blank" rel="noopener noreferrer" aria-label="Visit Woah! website (opens in a new tab)">
+            <figure><img src="/assets/img/portfolio/woah/desktop.webp" alt="Woah! website homepage shown on desktop" width="1440" height="900" loading="lazy" decoding="async"></figure>
+            <span class="about2-work-meta"><span class="about2-work-name">Woah!</span><span class="about2-work-arrow" aria-hidden="true">↗</span></span>
+            <span class="about2-work-sub">Branding / FMCG</span>
+          </a>
+          <a class="about2-work-card" href="https://dealdirect.in/" target="_blank" rel="noopener noreferrer" aria-label="Visit DealDirect website (opens in a new tab)">
+            <figure><img src="/assets/img/portfolio/dealdirect/desktop.webp" alt="DealDirect website homepage shown on desktop" width="1440" height="900" loading="lazy" decoding="async"></figure>
+            <span class="about2-work-meta"><span class="about2-work-name">DealDirect</span><span class="about2-work-arrow" aria-hidden="true">↗</span></span>
+            <span class="about2-work-sub">Website / Real estate</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
 
-    <section class="about-work" aria-labelledby="about-work-title">
-      <div class="about-section-head">
-        <div><p class="about-label">Selected work</p><h2 id="about-work-title" data-reveal>Ideas made real<span class="dot">.</span></h2></div>
-        <a class="about-text-link" href="/cases/">View all work <span aria-hidden="true">→</span></a>
-      </div>
-      <p class="about-section-lede">A selection of branding and digital experiences.</p>
-      <div class="about-work-grid">
-        ${portfolio.featured.filter((p) => p.slides.length && p.showOnAbout !== false).map((p) => `<a class="about-work-card" href="${e(p.href || p.liveWebsite)}"${p.liveWebsite ? ' target="_blank" rel="noopener noreferrer"' : ""} aria-label="${e(p.liveWebsite ? "Visit " + p.title + " website (opens in a new tab)" : "View " + p.title + " project")}">
-          <figure>${img({ src: p.slides[0].image, alt: p.slides[0].alt })}</figure>
-          <div class="about-work-meta"><h3>${e(p.title)}</h3><span aria-hidden="true">↗</span></div>
-          <p>${e(p.meta || p.category)}</p>
-        </a>`).join("\n        ")}
-      </div>
-    </section>
+  <!-- FOUNDER -->
+  <section class="about2-founder" aria-labelledby="about2-founder-title">
+    <div class="about2-wrap about2-founder-grid">
+      <div class="about2-founder-photo-col">
+        <figure class="about2-founder-photo">
+          <img src="/assets/img/about/v2/raj-veer-founder-1200.webp" srcset="/assets/img/about/v2/raj-veer-founder-768.webp 768w, /assets/img/about/v2/raj-veer-founder-1200.webp 1200w" sizes="(max-width: 809.98px) 100vw, 640px" width="1200" height="800" alt="Raj Veer, Founder of DigiVoxel, wearing headphones in a recording studio" loading="lazy" decoding="async">
+        </figure>
+        <div class="about2-founder-identity">
+          <div class="about2-founder-idtext">
+            <p class="about2-founder-name">Raj Veer</p>
+            <p class="about2-founder-role">Founder, DigiVoxel</p>
+            <p class="about2-founder-role-second">COO, Anaganaga Pictures Ltd.</p>
+          </div>
 
-    <section class="about-journey" aria-labelledby="about-journey-title" data-about-journey>
-      <div class="about-journey-intro">
-        <p class="about-label">How we work</p>
-        <h2 id="about-journey-title">Good work starts with a good question<span class="dot">.</span></h2>
-        <p>We bring clarity to the challenge before bringing ideas to life.</p>
+        </div>
       </div>
-      <div class="about-steps" data-about-steps>
-        <div class="about-track" aria-hidden="true"><span class="about-track-fill" data-about-track></span></div>
-        <article class="about-step" data-about-step>
-          <span class="about-step-marker" aria-hidden="true"></span>
-          <span class="about-step-n">01</span>
-          <div><h3>Discover</h3><p>Understand the business, people and problem.</p></div>
-        </article>
-        <article class="about-step" data-about-step>
-          <span class="about-step-marker" aria-hidden="true"></span>
-          <span class="about-step-n">02</span>
-          <div><h3>Strategize</h3><p>Set a clear direction for the brand and its audience.</p></div>
-        </article>
-        <article class="about-step" data-about-step>
-          <span class="about-step-marker" aria-hidden="true"></span>
-          <span class="about-step-n">03</span>
-          <div><h3>Execute</h3><p>Turn the strategy into thoughtful design and campaigns.</p></div>
-        </article>
-        <article class="about-step" data-about-step>
-          <span class="about-step-marker" aria-hidden="true"></span>
-          <span class="about-step-n">04</span>
-          <div><h3>Optimize</h3><p>Learn from results and improve what matters.</p></div>
-        </article>
+      <div class="about2-founder-copy">
+        <p class="about2-label"><span aria-hidden="true">■</span> Founder</p>
+        <h2 id="about2-founder-title" class="about2-founder-title">Before we speak,<br><span class="about2-accent">we listen.</span></h2>
+        <p class="about2-founder-lede">A clearer voice starts with better listening.</p>
+        <p class="about2-founder-body">At DigiVoxel, we believe understanding the people behind a brand is the first step towards making it meaningful.</p>
+        <p class="about2-founder-body">The ambition: connect great ideas with the people who need to hear them.</p>
+        <a class="about2-linkedin" href="https://www.linkedin.com/in/raj-veer-332814252/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M6.5 9v11M6.5 4.5v.01M11 20v-6c0-2.2 1.3-3.5 3-3.5 1.8 0 3 1.3 3 3.5v6"/></svg>Connect on LinkedIn</a>
       </div>
-      <div class="about-principles" aria-label="Agency principles">
-        <article><h3>Clarity<span class="dot">.</span></h3><p>Know what matters.</p></article>
-        <article><h3>Craft<span class="dot">.</span></h3><p>Make every detail count.</p></article>
-        <article><h3>Honesty<span class="dot">.</span></h3><p>Speak plainly, measure honestly.</p></article>
-      </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="about-cta" aria-labelledby="about-cta-title" data-reveal>
-      <h2 id="about-cta-title">Good things start with a conversation<span class="dot">.</span></h2>
-      <p>Tell us what you’re building. Let’s find the right direction together.</p>
-      <div class="about-cta-actions">
-        <a class="btn" href="/#contact" data-track="cta" data-action="enquiry" data-placement="content">${techSm("tl a")}${techSm("tl b")}Start a project</a>
-        <a class="about-text-link" href="mailto:${e(business.email)}">${e(business.email)}</a>
+  <!-- FINAL CTA -->
+  <section class="about2-cta" aria-labelledby="about2-cta-title">
+    <div class="about2-wrap about2-cta-grid">
+      <div>
+        <p class="about2-label about2-label--dark"><span aria-hidden="true">■</span> Let’s talk</p>
+        <h2 id="about2-cta-title" class="about2-cta-title">What should your<br>brand say next?</h2>
       </div>
-    </section>
-  </div>
+      <div class="about2-cta-side">
+        <p>Tell us where you want to go. We’ll start by understanding what matters to your business.</p>
+        <a class="about2-cta-btn about2-cta-btn--red" href="/#contact" data-track="cta" data-action="enquiry" data-placement="content">Start a conversation <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </section>
 </main>
 ${layout.footer()}
 ${layout.consent()}

@@ -1,11 +1,11 @@
 {
-  "date": "2026-12-17T06:48:35.990Z",
+  "date": "2026-12-19T07:51:55.891Z",
   "command": "node scripts/test-php.js",
   "php": "PHP 8.3.37 (cli) (built: Nov 18 2026 00:57:04) (ZTS Visual C++ 2019 x64)",
   "platform": "win32",
-  "status": "fail",
-  "passed": 9,
-  "failed": 1,
+  "status": "partial",
+  "passed": 10,
+  "failed": 0,
   "blocked": 2,
   "note": "mail() accepted is not inbox delivery. No real email is sent.",
   "results": [
@@ -56,8 +56,8 @@
     },
     {
       "name": "oversized body is rejected",
-      "status": "fail",
-      "detail": "expected 413, got 200"
+      "status": "pass",
+      "detail": "HTTP 413"
     },
     {
       "name": "accepted enquiry returns lead_id",

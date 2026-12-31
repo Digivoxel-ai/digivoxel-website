@@ -13,6 +13,9 @@ const clients = [
   { id: "dealdirect", name: "Dealdirect", image: "/assets/img/clients/dealdirect.webp", background: "#ffffff" },
   { id: "bold", name: "Bold Overseas", image: "/assets/img/clients/bold-overseas.webp", background: "#ffffff" },
   { id: "aadhisivam", name: "Aadhisivam Exim", image: "/assets/img/clients/aadhisivam-exim.webp", background: "#ffffff" },
+  { id: "pinnacle-biosciences", name: "Pinnacle Biosciences", image: "/assets/img/clients/pinnacle-biosciences.webp", background: "#ffffff" },
+  { id: "anaganaga-pictures", name: "Anaganaga Pictures", image: "/assets/img/clients/anaganaga-pictures.webp", background: "#ffffff" },
+  { id: "masshaw", name: "Masshaw", image: "/assets/img/clients/masshaw.webp", background: "#0a0a0a" },
 ];
 
 module.exports = clients;

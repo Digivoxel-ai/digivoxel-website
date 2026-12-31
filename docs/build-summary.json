@@ -5,13 +5,13 @@
   "ga4Configured": true,
   "clarityConfigured": false,
   "whatsappShown": false,
-  "routes": 19,
-  "indexableRoutes": 18,
-  "files": 37,
+  "routes": 21,
+  "indexableRoutes": 20,
+  "files": 40,
   "assetVersions": {
-    "assets/css/style.css": "f43a1ba5da",
-    "assets/css/consent.css": "9d0bb7ded0",
-    "assets/js/main.js": "2d5066b3d9",
-    "assets/js/measurement.js": "af4bc230e3"
+    "assets/css/style.css": "10d04454f9",
+    "assets/css/consent.css": "5345e8f334",
+    "assets/js/main.js": "588c3a8ad6",
+    "assets/js/measurement.js": "84669c654b"
   }
 }

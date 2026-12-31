@@ -32,8 +32,9 @@ export function initMeasurement() {
     service: config.service,
     portfolio: config.portfolio,
   });
-  const trackingActive = Boolean(config.release) && sameOrigin && eligible;
-  const replayConfigured = Boolean(config.replay) && trackingActive;
+  const trackingAvailable = Boolean(config.release) && sameOrigin;
+  const trackingActive = trackingAvailable && eligible;
+  const replayConfigured = Boolean(config.replay) && trackingAvailable;
   const consentVersion = Number(config.consentVersion) || 1;
 
   let preference = { valid: false, analytics: false, replay: false, savedAt: 0 };
@@ -117,16 +118,18 @@ export function initMeasurement() {
   }
 
   function applyConsent({ analytics, replay, persist = true }) {
-    analyticsGranted = Boolean(analytics) && trackingActive;
+    const analyticsChoice = Boolean(analytics);
+    const replayChoice = Boolean(analyticsChoice && replay);
+    analyticsGranted = analyticsChoice && trackingActive;
     replayGranted = Boolean(replay && analyticsGranted && replayConfigured);
     if (persist) {
-      const saved = storage.set(core.serializePreferences({ analytics: analyticsGranted, replay: replayGranted }, { version: consentVersion }));
+      const saved = storage.set(core.serializePreferences({ analytics: analyticsChoice, replay: replayChoice }, { version: consentVersion }));
       if (!saved) ui.note("Your browser could not save this choice. It applies to this visit only.");
     }
     gtag("consent", "update", core.consentUpdate({ analytics: analyticsGranted }));
     if (typeof window.clarity === "function") window.clarity("consentv2", core.clarityConsent({ analytics: analyticsGranted }));
     if (analyticsGranted) loadGtm();
-    ui.sync({ analytics: analyticsGranted, replay: replayGranted });
+    ui.sync({ analytics: analyticsChoice, replay: replayChoice });
   }
 
   function withdrawIfNeeded(nextAnalytics) {
@@ -151,14 +154,14 @@ export function initMeasurement() {
     // failed, keep the in-memory (possibly denied) state for this visit
     // rather than reloading back into a stale grant.
     const persisted = readPreference();
-    const persistedOk = persisted.valid && persisted.analytics === analyticsGranted && persisted.replay === replayGranted;
+    const persistedOk = persisted.valid && persisted.analytics === Boolean(analytics) && persisted.replay === Boolean(analytics && replay);
     if (wasAnalytics && !analyticsGranted) clearAnalyticsCookies();
     if (persistedOk && wasLoaded && (analyticsGranted !== wasAnalytics || replayGranted !== wasReplay)) location.reload();
   };
 
   const ui = initConsentUi({
     core,
-    trackingActive,
+    trackingActive: trackingAvailable,
     replayConfigured,
     decision: core.decide({ preference, trackingActive, replayConfigured }),
     onAccept: () => saveConsent({ analytics: true, replay: replayConfigured }),
@@ -171,9 +174,13 @@ export function initMeasurement() {
   // Cross-tab and bfcache re-checks: never keep a stale opt-in or replay grant.
   const syncConsent = () => {
     const next = readPreference();
-    const nextAnalytics = Boolean(next.valid && next.analytics);
-    const nextReplay = Boolean(next.valid && next.analytics && next.replay);
-    if (nextAnalytics === analyticsGranted && nextReplay === replayGranted) return;
+    const nextAnalytics = Boolean(next.valid && next.analytics && trackingActive);
+    const nextReplay = Boolean(nextAnalytics && next.replay && replayConfigured);
+    if (nextAnalytics === analyticsGranted && nextReplay === replayGranted) {
+      ui.sync({ analytics: next.valid && next.analytics, replay: next.valid && next.replay });
+      return;
+    }
+    
     if (!nextAnalytics && withdrawIfNeeded(false)) return;
     // Reload so GTM and Clarity start or stop with the new consent state.
     location.reload();

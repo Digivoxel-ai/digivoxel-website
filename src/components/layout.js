@@ -151,7 +151,7 @@ ${schema.map((s) => jsonLd(s)).join("\n")}
       ${HEADER_NAV.map(([label, href]) => `<a href="${e(href)}">${e(label)}</a>`).join("\n      ")}
     </div>
     <div class="footer-fan" data-footer-fan aria-hidden="true">
-      ${[8, 4, 6, 5, 3].map((n) => `<video src="/assets/video/gen-${n}.mp4" muted loop playsinline preload="none" data-lazy-video></video>`).join("\n      ")}
+      ${[1, 2, 3, 4, 5].map((n) => `<video src="/assets/video/footer-clip-${n}.mp4" muted loop playsinline preload="none" data-lazy-video></video>`).join("\n      ")}
     </div>
   </div>
   <div class="container">

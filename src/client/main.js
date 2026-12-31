@@ -1,12 +1,12 @@
 // DIGIVOXEL - site behaviour. Effects are loaded only on pages that use them.
 import { initCursor } from "./cursor.js";
 import { initMeasurement } from "./measurement.js";
-import { initAboutTimeline } from "./about-timeline.js";
+import { initAboutTicker } from "./about-ticker.js";
 
 window.__dvMainLoaded = true;
 initCursor();
 const measurement = initMeasurement();
-initAboutTimeline();
+initAboutTicker();
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];

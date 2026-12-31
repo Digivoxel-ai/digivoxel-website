@@ -377,6 +377,10 @@
   document.body.appendChild(voiceBtn);
 
   let voiceEnabled = true;
+  try {
+    if (sessionStorage.getItem("dv_voice_enabled") === "false") voiceEnabled = false;
+  } catch {}
+  voiceBtn.textContent = voiceEnabled ? "🔊 Panda Voice: ON" : "🔇 Panda Voice: OFF";
   let welcomed = false;
   let preferredVoice = null;
   let currentAudio = null;
@@ -483,10 +487,17 @@
   voiceBtn.addEventListener("click", (e) => {
     e.stopPropagation();
     voiceEnabled = !voiceEnabled;
+    try { sessionStorage.setItem("dv_voice_enabled", voiceEnabled ? "true" : "false"); } catch {}
     voiceBtn.textContent = voiceEnabled ? "🔊 Panda Voice: ON" : "🔇 Panda Voice: OFF";
     if (!voiceEnabled) stopAudio();
     else speak("Panda voice guide is now on!", "voice-on");
   });
+
+  window.__dvVoice = {
+    isEnabled: () => voiceEnabled,
+    stop: stopAudio,
+    pickVoice: pickNaturalVoice,
+  };
 
   const getSize = () => (window.innerWidth <= 600 ? 56 : 76);
   const MARGIN = 22;
@@ -868,10 +879,7 @@
 
   el.addEventListener("click", (e) => {
     e.stopPropagation();
-    greetIdx = (greetIdx + 1) % GREETINGS.length;
-    startJump(curX, curY, 58, 620, true);
-    spawnParticle("✨", 3);
-    showBubble(GREETINGS[greetIdx], 2600);
+    window.dispatchEvent(new CustomEvent("dv-open-assistant"));
     if (!welcomed) {
       welcomed = true;
       speak("Hi! Welcome to DIGIVOXEL. Let me guide you!", "welcome");
@@ -882,8 +890,14 @@
   document.addEventListener(
     "click",
     (e) => {
-      if (e.target.closest("#panda-guide") || e.target.closest("#panda-voice-toggle")) return;
-      const clickable = e.target.closest("a, button, [role='button'], nav *");
+      if (
+        e.target.closest("#panda-guide") ||
+        e.target.closest("#panda-voice-toggle") ||
+        e.target.closest("#dv-ai-panel") ||
+        e.target.closest(".dv-select") ||
+        e.target.closest("[data-contact-form]")
+      ) return;
+      const clickable = e.target.closest("header nav a, nav a, a[href]");
       if (!clickable) return;
 
       const SIZE = getSize();

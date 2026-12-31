@@ -72,7 +72,8 @@ TEXTS = [
     "Our purpose is to help businesses stand out, scale faster, and lead their market through bold strategy, powerful design, innovative technology, and intelligent marketing — guided by Never generic, Data first, Precision, Transparency, and Predictable growth.",
     "We offer 7 core services: 1) Brand Strategy, 2) Visual Identity, 3) Digital Marketing, 4) Performance Ads, 5) Social Media, 6) SEO & Growth, and 7) Media Planning. You can ask me to explain any one — like 'explain the first one'!",
     "DIGIVOXEL was founded by Rajveer. Today, DIGIVOXEL operates as a dedicated team of designers, editors, video generators and developers who launch every campaign with close attention to detail.",
-    "I don't have that specific information in DIGIVOXEL's website knowledge base right now. I can help with our services, projects, process, or company details — or I can connect you directly with our team!",
+    "I'm DIGIVOXEL's website guide — I focus on our branding, digital marketing, SEO, web, and growth services, our portfolio, or connecting you with our team at anaganagadigivoxel@gmail.com!",
+    "DIGIVOXEL is a creative and digital growth agency in Hyderabad, India, offering Brand Strategy, Visual Identity, Digital Marketing, Performance Ads, Social Media, SEO & Growth, and Media Planning. Ask me about any service, our projects, or reach our team at anaganagadigivoxel@gmail.com!",
 ]
 
 

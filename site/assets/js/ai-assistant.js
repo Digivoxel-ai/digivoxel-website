@@ -198,7 +198,7 @@
     });
 
     return scored
-      .filter((s) => (tokens.length >= 2 ? s.matched >= 2 && s.score >= 3.6 : s.matched >= 1 && s.score >= 3.2))
+      .filter((s) => (tokens.length >= 2 ? (s.matched >= 2 && s.score >= 2.2) || (s.matched >= 1 && s.score >= 3.2) : s.matched >= 1 && s.score >= 1.8))
       .sort((a, b2) => b2.score - a.score)
       .slice(0, topK);
   }
@@ -743,13 +743,23 @@
       };
     }
 
-    // 8. Strict company-only scope guard (never invent or hallucinate)
+    // 8. Polite off-topic redirect vs helpful DIGIVOXEL overview (never say "I don't have information")
+    if (/\b(cm of|chief minister|prime minister|president|weather|temperature|cricket|movie|song|recipe|capital of|python|java|javascript|math|news|stock|bitcoin)\b/i.test(low)) {
+      return {
+        text: "I'm DIGIVOXEL's website guide — I focus on our branding, digital marketing, SEO, web, and growth services, our portfolio, or connecting you with our team at anaganagadigivoxel@gmail.com!",
+        navKey: null,
+        showLeadForm: false,
+        unanswered: true,
+        confidence: 0,
+      };
+    }
+
     return {
-      text: "I don't have that specific information in DIGIVOXEL's website knowledge base right now. I can help with our services, projects, process, or company details — or I can connect you directly with our team!",
-      navKey: null,
+      text: "DIGIVOXEL is a creative and digital growth agency in Hyderabad, India, offering Brand Strategy, Visual Identity, Digital Marketing, Performance Ads, Social Media, SEO & Growth, and Media Planning. Ask me about any service, our projects, or reach our team at anaganagadigivoxel@gmail.com!",
+      navKey: "services",
       showLeadForm: false,
-      unanswered: true,
-      confidence: 0,
+      unanswered: false,
+      confidence: 0.7,
     };
   }
 
@@ -1141,32 +1151,46 @@
       ui.micBtn.classList.remove("is-active");
       setVoiceBarState("idle", "");
       const err = ev && ev.error;
+      const pushOnce = (msg) => {
+        const last = state.messages[state.messages.length - 1];
+        if (!last || last.text !== msg) addBotMessage(msg);
+      };
       if (err === "not-allowed" || err === "service-not-allowed") {
-        addBotMessage("Microphone access was blocked. Please allow mic permission in your browser or type your question below.");
+        pushOnce("Microphone is blocked in your browser. Click the lock/tune icon next to the URL, set Microphone to Allow, and reload the page.");
       } else if (err === "audio-capture") {
-        addBotMessage("No microphone was detected. Please check your mic connection or type your question below.");
+        pushOnce("No microphone was detected on this device. Please check your mic or type your question below.");
       } else if (err === "network") {
-        addBotMessage("Browser speech-to-text could not reach the speech service. Please check your internet connection or type your question below.");
+        pushOnce("Browser speech-to-text could not connect. Please check your internet or type your question below.");
       } else if (err === "no-speech" && !ui.input.value.trim()) {
-        addBotMessage("I didn't hear anything — click the mic and speak clearly, or type your question below.");
+        pushOnce("I didn't hear anything — click the mic and speak clearly, or type your question below.");
       }
     };
-    ui.micBtn.addEventListener("click", () => {
+    ui.micBtn.addEventListener("click", async () => {
       stopSpeaking();
       if (isListening) {
         recognition.stop();
         return;
       }
       try {
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          stream.getTracks().forEach((t) => t.stop());
+        }
         ui.input.value = "";
         isListening = true;
         ui.micBtn.classList.add("is-active");
-        setVoiceBarState("listening", "Starting mic... click Stop when done");
+        setVoiceBarState("listening", "Starting mic... speak your question");
         recognition.start();
-      } catch {
+      } catch (err) {
         isListening = false;
         ui.micBtn.classList.remove("is-active");
         setVoiceBarState("idle", "");
+        const msg =
+          err && err.name === "NotFoundError"
+            ? "No microphone was detected on this device. Please check your mic or type your question below."
+            : "Microphone is blocked in your browser. Click the lock/tune icon next to the URL, set Microphone to Allow, and reload the page.";
+        const last = state.messages[state.messages.length - 1];
+        if (!last || last.text !== msg) addBotMessage(msg);
       }
     });
   }

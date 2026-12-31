@@ -834,7 +834,9 @@
     setInterval(triggerNextAntic, 3600);
   }, 2400);
 
-  // Mouse cursor follow + near-look + hover + click on Panda
+  let isHoveringPanda = false;
+
+  // Mouse cursor follow + near-freeze + hover + click on Panda
   window.addEventListener(
     "pointermove",
     (e) => {
@@ -845,6 +847,19 @@
       if (isTapping) return;
 
       const SIZE = getSize();
+      const cx = curX + SIZE / 2;
+      const cy = curY + SIZE / 2;
+      const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
+
+      if (isHoveringPanda || dist < 140) {
+        cursorActive = false;
+        targetX = curX;
+        targetY = curY;
+        clearPoseClasses();
+        el.classList.add("is-waving");
+        return;
+      }
+
       cursorActive = true;
       jumpStart = null;
       lerpSpeed = 0.16;
@@ -863,10 +878,17 @@
   );
 
   el.addEventListener("pointerenter", () => {
-    if (isTapping) return;
+    isHoveringPanda = true;
+    cursorActive = false;
+    targetX = curX;
+    targetY = curY;
     clearPoseClasses();
     el.classList.add("is-waving");
-    showBubble("Explore DIGIVOXEL Services & Work", 2200);
+    showBubble("Hi! I'm DIGIVOXEL AI — Click to chat!", 2200);
+  });
+
+  el.addEventListener("pointerleave", () => {
+    isHoveringPanda = false;
   });
 
   const GREETINGS = [

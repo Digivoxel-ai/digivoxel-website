@@ -230,8 +230,15 @@
     if (!("speechSynthesis" in window)) return null;
     const voices = window.speechSynthesis.getVoices() || [];
     if (!voices.length) return cachedVoice;
-    const neerja = voices.find((v) => /neerja/i.test(v.name || ""));
-    cachedVoice = neerja || null;
+    const enVoices = voices.filter((v) => /^en/i.test(v.lang));
+    const pool = enVoices.length ? enVoices : voices;
+    cachedVoice =
+      pool.find((v) => /neerja/i.test(v.name || "")) ||
+      pool.find((v) => /online.*natural|neural/i.test(v.name || "")) ||
+      pool.find((v) => /aria|jenny|heera|samantha|google uk english female|google us english/i.test(v.name || "")) ||
+      pool.find((v) => /female|zira|hazel/i.test(v.name || "")) ||
+      pool[0] ||
+      null;
     return cachedVoice;
   }
 
@@ -274,12 +281,11 @@
   function speakWithTTS(text) {
     if (!isVoiceEnabled() || !text || !("speechSynthesis" in window)) return;
     const voice = pickPleasantVoice();
-    if (!voice) return;
     try {
       if (window.speechSynthesis.paused) window.speechSynthesis.resume();
       const spoken = humanizeForSpeech(text);
       const utt = new SpeechSynthesisUtterance(spoken);
-      utt.voice = voice;
+      if (voice) utt.voice = voice;
       utt.rate = 0.98;
       utt.pitch = 1.0;
       utt.volume = 0.96;
@@ -1141,7 +1147,7 @@
     recognition.onend = () => {
       isListening = false;
       ui.micBtn.classList.remove("is-active");
-      if (!("speechSynthesis" in window) || !window.speechSynthesis.speaking) {
+      if (!currentBotAudio && (!("speechSynthesis" in window) || !window.speechSynthesis.speaking)) {
         setVoiceBarState("idle", "");
       }
       if (ui.input.value.trim()) ui.input.focus();

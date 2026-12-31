@@ -230,15 +230,8 @@
     if (!("speechSynthesis" in window)) return null;
     const voices = window.speechSynthesis.getVoices() || [];
     if (!voices.length) return cachedVoice;
-    const enVoices = voices.filter((v) => /^en/i.test(v.lang));
-    const pool = enVoices.length ? enVoices : voices;
-    cachedVoice =
-      pool.find((v) => /neerja/i.test(v.name || "")) ||
-      pool.find((v) => /online.*natural|neural/i.test(v.name || "")) ||
-      pool.find((v) => /aria|jenny|heera|samantha|google uk english female|google us english/i.test(v.name || "")) ||
-      pool.find((v) => /female|zira|hazel/i.test(v.name || "")) ||
-      pool[0] ||
-      null;
+    const neerja = voices.find((v) => /neerja/i.test(v.name || ""));
+    cachedVoice = neerja || null;
     return cachedVoice;
   }
 
@@ -281,11 +274,12 @@
   function speakWithTTS(text) {
     if (!isVoiceEnabled() || !text || !("speechSynthesis" in window)) return;
     const voice = pickPleasantVoice();
+    if (!voice) return;
     try {
       if (window.speechSynthesis.paused) window.speechSynthesis.resume();
       const spoken = humanizeForSpeech(text);
       const utt = new SpeechSynthesisUtterance(spoken);
-      if (voice) utt.voice = voice;
+      utt.voice = voice;
       utt.rate = 0.98;
       utt.pitch = 1.0;
       utt.volume = 0.96;
@@ -303,7 +297,7 @@
     try {
       if (!voiceMap) await ensureKB();
       if (voiceMap) {
-        const key = await clipKeyForText(text);
+        const key = String(text || "").replace(/\s+/g, " ").trim().toLowerCase();
         const url = key ? voiceMap[key] : "";
         if (url) {
           const audio = new Audio(url);
@@ -316,7 +310,7 @@
           };
           audio.onerror = () => {
             if (currentBotAudio === audio) currentBotAudio = null;
-            speakWithTTS(text);
+            if (!isListening) setVoiceBarState("idle", "");
           };
           setVoiceBarState("speaking", "DIGIVOXEL AI is speaking...");
           await audio.play();

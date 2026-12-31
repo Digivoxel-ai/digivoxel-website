@@ -1,7 +1,7 @@
 // DIGIVOXEL - site behaviour. Effects are loaded only on pages that use them.
 import { initCursor } from "./cursor.js?v=4fc18afb2c";
 import { initMeasurement } from "./measurement.js?v=3ac094d749";
-import { initAboutTicker } from "./about-ticker.js?v=a5a495d0f4";
+import { initAboutTicker } from "./about-ticker.js?v=ed8b3d580a";
 
 window.__dvMainLoaded = true;
 initCursor();
@@ -368,9 +368,9 @@ const lazy = (sel, loader) => {
 // after their effect initialises. Reduced-motion users keep the readable static
 // layout; animation is transform/opacity only and pauses off screen.
 if (!reduced) {
-  lazy("[data-cylinder]", (el) => { el.closest("section").classList.remove("is-static"); import("./effects/scroll-3d.js?v=868a780cbf").then((m) => m.initCylinder(el)); });
-  lazy("[data-stack]", (el) => { el.classList.remove("is-static"); import("./effects/scroll-3d.js?v=868a780cbf").then((m) => m.initStack(el)); });
-  lazy(".testimonials", (section) => { section.classList.remove("is-static"); import("./effects/scroll-3d.js?v=868a780cbf").then((m) => m.initTunnel(section.querySelector("[data-tunnel]"))); });}
+  lazy("[data-cylinder]", (el) => { el.closest("section").classList.remove("is-static"); import("./effects/scroll-3d.js?v=b00146fce6").then((m) => m.initCylinder(el)); });
+  lazy("[data-stack]", (el) => { el.classList.remove("is-static"); import("./effects/scroll-3d.js?v=b00146fce6").then((m) => m.initStack(el)); });
+  lazy(".testimonials", (section) => { section.classList.remove("is-static"); import("./effects/scroll-3d.js?v=b00146fce6").then((m) => m.initTunnel(section.querySelector("[data-tunnel]"))); });}
 
 lazy("[data-hero-warp]", (el) => import("./effects/hero-warp.js?v=497328d64e").then((m) => m.initHeroWarp(el)));
 lazy("[data-blob]", (el) => import("./effects/blob.js?v=ee363c002f").then((m) => m.initBlob(el, { animate: !reduced })));

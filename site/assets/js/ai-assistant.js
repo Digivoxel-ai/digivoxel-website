@@ -244,9 +244,13 @@
     } catch {}
   }
 
-  function setVoiceBarState(mode, labelText) {
+  function setVoiceBarState(mode, labelText, pendingAudioUrl) {
     if (!ui.voiceBar || !ui.voiceBarText) return;
     ui.voiceBar.classList.remove("is-speaking", "is-listening");
+    if (ui.stopBtn) {
+      ui.stopBtn.textContent = pendingAudioUrl ? "Play" : "Stop";
+      ui.stopBtn.dataset.pendingUrl = pendingAudioUrl || "";
+    }
     if (mode === "speaking") {
       ui.voiceBar.classList.add("is-speaking");
       ui.voiceBarText.textContent = labelText || "DIGIVOXEL AI is speaking...";
@@ -293,39 +297,52 @@
     } catch {}
   }
 
+  function playAudioUrl(url, fallbackText) {
+    if (!sharedBotAudio || !url) return;
+    currentBotAudio = sharedBotAudio;
+    sharedBotAudio.src = url;
+    sharedBotAudio.volume = 0.96;
+    sharedBotAudio.onplay = () => setVoiceBarState("speaking", "DIGIVOXEL AI is speaking...");
+    sharedBotAudio.onended = () => {
+      if (currentBotAudio === sharedBotAudio) currentBotAudio = null;
+      if (!isListening) setVoiceBarState("idle", "");
+    };
+    sharedBotAudio.onerror = () => {
+      if (currentBotAudio === sharedBotAudio) currentBotAudio = null;
+      if (!isListening) setVoiceBarState("idle", "");
+    };
+    setVoiceBarState("speaking", "DIGIVOXEL AI is speaking...");
+    const p = sharedBotAudio.play();
+    if (p && typeof p.catch === "function") {
+      p.catch(() => {
+        if (currentBotAudio === sharedBotAudio) currentBotAudio = null;
+        // Browser blocked autoplay after page reload — show Play button + play on next interaction
+        setVoiceBarState("speaking", "Click Play to hear Neerja", url);
+        const unlockAndPlay = () => {
+          window.removeEventListener("pointerdown", unlockAndPlay);
+          if (ui.stopBtn && ui.stopBtn.dataset.pendingUrl === url) {
+            playAudioUrl(url, fallbackText);
+          }
+        };
+        window.addEventListener("pointerdown", unlockAndPlay, { once: true });
+        if (fallbackText) speakWithTTS(fallbackText);
+      });
+    }
+  }
+
   function speakText(text) {
     if (!isVoiceEnabled() || !text) return;
     stopSpeaking();
     const key = String(text || "").replace(/\s+/g, " ").trim().toLowerCase();
     const url = voiceMap && key ? voiceMap[key] : "";
     if (url && sharedBotAudio) {
-      currentBotAudio = sharedBotAudio;
-      sharedBotAudio.src = url;
-      sharedBotAudio.currentTime = 0;
-      sharedBotAudio.volume = 0.96;
-      sharedBotAudio.onplay = () => setVoiceBarState("speaking", "DIGIVOXEL AI is speaking...");
-      sharedBotAudio.onended = () => {
-        if (currentBotAudio === sharedBotAudio) currentBotAudio = null;
-        if (!isListening) setVoiceBarState("idle", "");
-      };
-      sharedBotAudio.onerror = () => {
-        if (currentBotAudio === sharedBotAudio) currentBotAudio = null;
-        if (!isListening) setVoiceBarState("idle", "");
-      };
-      setVoiceBarState("speaking", "DIGIVOXEL AI is speaking...");
-      const p = sharedBotAudio.play();
-      if (p && typeof p.catch === "function") {
-        p.catch(() => {
-          if (currentBotAudio === sharedBotAudio) currentBotAudio = null;
-          speakWithTTS(text);
-        });
-      }
+      playAudioUrl(url, text);
       return;
     }
     if (!voiceMap) {
       ensureKB().then(() => {
         const retryUrl = voiceMap && key ? voiceMap[key] : "";
-        if (retryUrl) speakText(text);
+        if (retryUrl) playAudioUrl(retryUrl, text);
         else speakWithTTS(text);
       });
       return;
@@ -920,6 +937,11 @@
     });
 
     ui.stopBtn.addEventListener("click", () => {
+      const pending = ui.stopBtn.dataset.pendingUrl;
+      if (pending) {
+        playAudioUrl(pending, "");
+        return;
+      }
       stopSpeaking();
       if (isListening && recognition) {
         try { recognition.stop(); } catch {}

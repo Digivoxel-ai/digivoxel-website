@@ -1090,7 +1090,7 @@ html.menu-open, html.menu-open body { overflow: hidden; }
 
 /* Bottom wordmark - left flush with BOOK A DISCOVERY CALL, right aligned to nav left edge */
 .hero-bottom { margin-top: auto; padding: clamp(24px, 4.5vh, 48px) 0 clamp(40px, 7vh, 84px); }
-.hero-wordmark { width: min(86%, 1040px); max-width: 100%; margin: 0 auto; }
+.hero-wordmark { width: calc(100% - clamp(110px, 9.5vw, 145px)); max-width: 100%; margin: 0; }
 .hero-wordmark picture, .hero-wordmark img { display: block; width: 100%; height: auto; }
 .hero-wordmark img { filter: brightness(0) invert(1) drop-shadow(0 4px 16px rgba(0, 0, 0, 0.35)); }
 

@@ -65,6 +65,9 @@ Options -Indexes
 <FilesMatch "(^\.)|(\.(env|ini|log|md|map|bak|sql|sh|json|lock)$)">
   Require all denied
 </FilesMatch>
+<FilesMatch "^(ai-voice-map|knowledge-index)\.json$">
+  Require all granted
+</FilesMatch>
 
 # Private application directories must never be reachable from the web root.
 RedirectMatch 404 ^/(?:lib|bin|config|migrations|tests|vendor)(?:/|$)

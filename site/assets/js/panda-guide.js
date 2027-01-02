@@ -836,52 +836,10 @@
 
   let isHoveringPanda = false;
 
-  // Mouse cursor follow + near-freeze + hover + click on Panda
-  window.addEventListener(
-    "pointermove",
-    (e) => {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-      hasMouse = true;
-      if (!welcomed && voiceEnabled) welcomed = true;
-      if (isTapping) return;
-
-      const SIZE = getSize();
-      const cx = curX + SIZE / 2;
-      const cy = curY + SIZE / 2;
-      const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
-
-      if (isHoveringPanda || dist < 140) {
-        cursorActive = false;
-        targetX = curX;
-        targetY = curY;
-        clearPoseClasses();
-        el.classList.add("is-waving");
-        return;
-      }
-
-      cursorActive = true;
-      jumpStart = null;
-      lerpSpeed = 0.16;
-      clearPoseClasses();
-      el.classList.add("is-moving");
-      targetX = clamp(e.clientX + 16, 4, window.innerWidth - SIZE - 4);
-      targetY = clamp(e.clientY + 16, 4, window.innerHeight - SIZE - 4);
-
-      clearTimeout(cursorIdleTimer);
-      cursorIdleTimer = setTimeout(() => {
-        cursorActive = false;
-        el.classList.remove("is-moving");
-      }, 1500);
-    },
-    { passive: true }
-  );
-
+  // Keep Panda steady so the user can move the mouse freely without the Panda chasing or shaking
   el.addEventListener("pointerenter", () => {
     isHoveringPanda = true;
     cursorActive = false;
-    targetX = curX;
-    targetY = curY;
     clearPoseClasses();
     el.classList.add("is-waving");
     showBubble("Hi! I'm DIGIVOXEL AI — Click to chat!", 2200);
@@ -1016,19 +974,7 @@
       facing = 1;
     }
 
-    let lookTiltX = 0;
-    let lookTiltY = 0;
-    if (hasMouse && !reducedMotion) {
-      const cx = curX + SIZE / 2;
-      const cy = curY + SIZE / 2;
-      const dist = Math.hypot(mouseX - cx, mouseY - cy);
-      if (dist < 280) {
-        lookTiltY = clamp((mouseX - cx) * 0.08, -16, 16);
-        lookTiltX = clamp((cy - mouseY) * 0.06, -12, 12);
-      }
-    }
-
-    const tiltTransform = `perspective(420px) rotateX(${lookTiltX.toFixed(1)}deg) rotateY(${lookTiltY.toFixed(1)}deg) scaleX(${facing})`;
+    const tiltTransform = `scaleX(${facing})`;
     if (tiltTransform !== lastTiltTransform) { tiltEl.style.transform = tiltTransform; lastTiltTransform = tiltTransform; }
     const pandaTransform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0)`;
     if (pandaTransform !== lastPandaTransform) { el.style.transform = pandaTransform; lastPandaTransform = pandaTransform; }

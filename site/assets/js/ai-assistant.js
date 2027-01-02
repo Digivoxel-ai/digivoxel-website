@@ -87,6 +87,8 @@
   let state = loadState();
   let recognition = null;
   let isListening = false;
+  let sendAfterRecognitionStop = false;
+  let activeWakeRec = null;
 
   function loadState() {
     try {
@@ -973,10 +975,22 @@
 
     ui.form.addEventListener("submit", (e) => {
       e.preventDefault();
-      if (isListening && recognition) {
-        try { recognition.stop(); } catch {}
-      }
       const val = ui.input.value.trim();
+      if (isListening && recognition) {
+        if (val) {
+          sendAfterRecognitionStop = false;
+          isListening = false;
+          ui.micBtn.classList.remove("is-active");
+          setVoiceBarState("idle", "");
+          try { recognition.stop(); } catch {}
+          ui.input.value = "";
+          handleUserMessage(val);
+        } else {
+          sendAfterRecognitionStop = true;
+          try { recognition.stop(); } catch {}
+        }
+        return;
+      }
       if (!val) return;
       ui.input.value = "";
       handleUserMessage(val);
@@ -1092,6 +1106,7 @@
         if (wakeRec) wakeRec.stop();
       } catch {}
       wakeRec = new SR();
+      activeWakeRec = wakeRec;
       wakeRec.lang = "en-IN";
       wakeRec.continuous = true;
       wakeRec.interimResults = false;
@@ -1151,69 +1166,112 @@
       ui.micBtn.style.display = "none";
       return;
     }
-    recognition = new SR();
-    recognition.lang = "en-IN";
-    recognition.continuous = false;
-    recognition.interimResults = true;
-    recognition.onaudiostart = () => {
-      if (isListening) setVoiceBarState("listening", "Listening... speak your question");
-    };
-    recognition.onspeechstart = () => {
-      if (isListening) setVoiceBarState("listening", "Hearing your voice...");
-    };
-    recognition.onresult = (event) => {
-      const parts = [];
-      for (let i = 0; i < event.results.length; i += 1) {
-        const t = (event.results[i][0]?.transcript || "").trim();
-        if (t) parts.push(t);
-      }
-      const combined = parts.join(" ").trim();
-      if (combined) {
-        ui.input.value = combined;
-        setVoiceBarState("listening", `Recorded: "${combined}"`);
-      }
-    };
-    recognition.onend = () => {
-      isListening = false;
-      ui.micBtn.classList.remove("is-active");
-      if (!currentBotAudio && (!("speechSynthesis" in window) || !window.speechSynthesis.speaking)) {
-        setVoiceBarState("idle", "");
-      }
-      if (ui.input.value.trim()) ui.input.focus();
-    };
-    recognition.onerror = (ev) => {
-      isListening = false;
-      ui.micBtn.classList.remove("is-active");
-      setVoiceBarState("idle", "");
-      const err = ev && ev.error;
-      const pushOnce = (msg) => {
-        const last = state.messages[state.messages.length - 1];
-        if (!last || last.text !== msg) addBotMessage(msg);
+
+    const startFreshRecognition = () => {
+      try { if (activeWakeRec) activeWakeRec.stop(); } catch {}
+      try { if (recognition) recognition.abort(); } catch {}
+
+      const rec = new SR();
+      recognition = rec;
+      rec.lang = "en-IN";
+      rec.continuous = true;
+      rec.interimResults = true;
+
+      let heardSpeech = false;
+      const noAudioHintTimer = setTimeout(() => {
+        if (isListening && recognition === rec && !heardSpeech && !ui.input.value.trim()) {
+          setVoiceBarState("listening", "Listening... speak clearly (check browser/Windows mic if no text appears)");
+        }
+      }, 3500);
+
+      rec.onaudiostart = () => {
+        if (isListening && recognition === rec) {
+          setVoiceBarState("listening", "Listening... speak your question");
+        }
       };
-      if (err === "not-allowed" || err === "service-not-allowed") {
-        pushOnce("Microphone is blocked in your browser. Click the lock/tune icon next to the URL, set Microphone to Allow, and reload the page.");
-      } else if (err === "audio-capture") {
-        pushOnce("No microphone was detected on this device. Please check your mic or type your question below.");
-      } else if (err === "network") {
-        pushOnce("Browser speech-to-text could not connect. Please check your internet or type your question below.");
-      } else if (err === "no-speech" && !ui.input.value.trim()) {
-        pushOnce("I didn't hear anything — click the mic and speak clearly, or type your question below.");
-      }
+      rec.onspeechstart = () => {
+        heardSpeech = true;
+        if (isListening && recognition === rec) {
+          setVoiceBarState("listening", "Hearing your voice...");
+        }
+      };
+      rec.onresult = (event) => {
+        heardSpeech = true;
+        const parts = [];
+        for (let i = 0; i < event.results.length; i += 1) {
+          const t = (event.results[i][0]?.transcript || "").trim();
+          if (t) parts.push(t);
+        }
+        const combined = parts.join(" ").trim();
+        if (combined) {
+          ui.input.value = combined;
+          if (isListening) {
+            setVoiceBarState("listening", `Recorded: "${combined}"`);
+          }
+        }
+      };
+      rec.onend = () => {
+        clearTimeout(noAudioHintTimer);
+        if (recognition !== rec) return;
+        isListening = false;
+        ui.micBtn.classList.remove("is-active");
+        if (!currentBotAudio && (!("speechSynthesis" in window) || !window.speechSynthesis.speaking)) {
+          setVoiceBarState("idle", "");
+        }
+        if (sendAfterRecognitionStop) {
+          sendAfterRecognitionStop = false;
+          const pendingVal = ui.input.value.trim();
+          if (pendingVal) {
+            ui.input.value = "";
+            handleUserMessage(pendingVal);
+            return;
+          }
+        }
+        if (ui.input.value.trim()) ui.input.focus();
+      };
+      rec.onerror = (ev) => {
+        clearTimeout(noAudioHintTimer);
+        if (recognition !== rec) return;
+        isListening = false;
+        sendAfterRecognitionStop = false;
+        ui.micBtn.classList.remove("is-active");
+        setVoiceBarState("idle", "");
+        const err = ev && ev.error;
+        const pushOnce = (msg) => {
+          const last = state.messages[state.messages.length - 1];
+          if (!last || last.text !== msg) addBotMessage(msg);
+        };
+        if (err === "not-allowed" || err === "service-not-allowed") {
+          pushOnce("Microphone is blocked in your browser. Click the lock/tune icon next to the URL, set Microphone to Allow, and reload the page.");
+        } else if (err === "audio-capture") {
+          pushOnce("No microphone was detected on this device. Please check your mic or type your question below.");
+        } else if (err === "network") {
+          pushOnce("Browser speech-to-text could not connect. Please check your internet or type your question below.");
+        } else if (err === "no-speech" && !ui.input.value.trim()) {
+          pushOnce("I didn't hear anything — click the mic and speak clearly, or type your question below.");
+        }
+      };
+
+      ui.input.value = "";
+      sendAfterRecognitionStop = false;
+      isListening = true;
+      ui.micBtn.classList.add("is-active");
+      setVoiceBarState("listening", "Starting mic... speak your question");
+      rec.start();
     };
+
     ui.micBtn.addEventListener("click", () => {
       stopSpeaking();
-      if (isListening) {
-        recognition.stop();
+      if (isListening && recognition) {
+        sendAfterRecognitionStop = false;
+        try { recognition.stop(); } catch {}
         return;
       }
       try {
-        ui.input.value = "";
-        isListening = true;
-        ui.micBtn.classList.add("is-active");
-        setVoiceBarState("listening", "Starting mic... speak your question");
-        recognition.start();
+        startFreshRecognition();
       } catch (err) {
         isListening = false;
+        sendAfterRecognitionStop = false;
         ui.micBtn.classList.remove("is-active");
         setVoiceBarState("idle", "");
         const msg =

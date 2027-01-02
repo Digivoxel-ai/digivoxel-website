@@ -248,8 +248,9 @@
     if (!ui.voiceBar || !ui.voiceBarText) return;
     ui.voiceBar.classList.remove("is-speaking", "is-listening");
     if (ui.stopBtn) {
-      ui.stopBtn.textContent = pendingAudioUrl ? "Play" : "Stop";
+      ui.stopBtn.textContent = pendingAudioUrl ? "▶ Play Answer" : "Stop";
       ui.stopBtn.dataset.pendingUrl = pendingAudioUrl || "";
+      ui.stopBtn.classList.toggle("is-play", Boolean(pendingAudioUrl));
     }
     if (mode === "speaking") {
       ui.voiceBar.classList.add("is-speaking");
@@ -1151,7 +1152,7 @@
       return;
     }
     recognition = new SR();
-    recognition.lang = navigator.language || "en-IN";
+    recognition.lang = "en-IN";
     recognition.continuous = false;
     recognition.interimResults = true;
     recognition.onaudiostart = () => {
@@ -1199,17 +1200,13 @@
         pushOnce("I didn't hear anything — click the mic and speak clearly, or type your question below.");
       }
     };
-    ui.micBtn.addEventListener("click", async () => {
+    ui.micBtn.addEventListener("click", () => {
       stopSpeaking();
       if (isListening) {
         recognition.stop();
         return;
       }
       try {
-        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          stream.getTracks().forEach((t) => t.stop());
-        }
         ui.input.value = "";
         isListening = true;
         ui.micBtn.classList.add("is-active");
@@ -1222,7 +1219,7 @@
         const msg =
           err && err.name === "NotFoundError"
             ? "No microphone was detected on this device. Please check your mic or type your question below."
-            : "Microphone is blocked in your browser. Click the lock/tune icon next to the URL, set Microphone to Allow, and reload the page.";
+            : "Microphone could not start. Please allow mic permission in your browser or type your question below.";
         const last = state.messages[state.messages.length - 1];
         if (!last || last.text !== msg) addBotMessage(msg);
       }

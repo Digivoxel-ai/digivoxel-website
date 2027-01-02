@@ -413,6 +413,15 @@
   border-color: #fb4930;
   background: rgba(251, 73, 48, 0.28);
 }
+.dv-ai-stopbtn.is-play {
+  border-color: #fb4930;
+  background: #fb4930;
+  color: #ffffff;
+  font-weight: 600;
+}
+.dv-ai-stopbtn.is-play:hover {
+  background: #e63e26;
+}
 
 .dv-tour-resume-bar {
   display: flex;

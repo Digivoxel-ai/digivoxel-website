@@ -337,13 +337,31 @@
       #panda-guide * { animation: none !important; transition: none !important; }
       .panda-trail-dot, .panda-fx-particle { display: none !important; }
     }
+    #panda-guide .panda-ai-tag {
+      position: absolute;
+      left: 50%;
+      bottom: -14px;
+      transform: translateX(-50%);
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(15, 16, 22, 0.94);
+      border: 1px solid rgba(251, 73, 48, 0.8);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+    }
   `;
   document.head.appendChild(style);
 
   const el = document.createElement("div");
   el.id = "panda-guide";
   el.setAttribute("role", "button");
-  el.setAttribute("aria-label", "DIGIVOXEL Panda Mascot");
+  el.setAttribute("aria-label", "Open DIGIVOXEL AI Assistant");
+  el.setAttribute("title", "Click to open DIGIVOXEL AI Assistant");
   el.classList.add("is-entering", "is-waving");
   el.innerHTML = `
     <span class="panda-star s1" aria-hidden="true">✦</span>
@@ -353,7 +371,7 @@
     <div class="panda-tilt">
       <img class="panda-layer panda-leg-l" src="/assets/img/panda-christmas.webp" width="320" height="393" alt="" fetchpriority="low" decoding="async" />
       <img class="panda-layer panda-leg-r" src="/assets/img/panda-christmas.webp" width="320" height="393" alt="" fetchpriority="low" decoding="async" />
-      <img class="panda-layer panda-upper" src="/assets/img/panda-christmas.webp" width="320" height="393" alt="DIGIVOXEL Panda" fetchpriority="low" decoding="async" />
+      <img class="panda-layer panda-upper" src="/assets/img/panda-christmas.webp" width="320" height="393" alt="DIGIVOXEL AI Assistant Panda" fetchpriority="low" decoding="async" />
       <svg class="panda-prop-bamboo" viewBox="0 0 24 44" aria-hidden="true">
         <rect x="9" y="4" width="6" height="36" rx="3" fill="#4caf50" stroke="#1b5e20" stroke-width="1.4"/>
         <line x1="9" y1="15" x2="15" y2="15" stroke="#1b5e20" stroke-width="1.4"/>
@@ -361,6 +379,7 @@
         <path d="M15 8 Q23 4 21 12 Q16 14 15 8 Z" fill="#66bb6a" stroke="#1b5e20" stroke-width="1"/>
       </svg>
     </div>
+    <span class="panda-ai-tag">AI Assistant</span>
   `;
   document.body.appendChild(el);
 
@@ -835,8 +854,9 @@
   }, 2400);
 
   let isHoveringPanda = false;
+  let pauseUntil = 0;
 
-  // Smoothly follow mouse while moving; return to bottom-right corner when cursor stops
+  // Smoothly follow mouse while moving; pause 1.5s when cursor approaches so user can click easily; return to bottom-right when idle
   window.addEventListener(
     "pointermove",
     (e) => {
@@ -846,14 +866,29 @@
       if (!welcomed && voiceEnabled) welcomed = true;
       if (isTapping) return;
 
-      if (isHoveringPanda) {
+      const SIZE = getSize();
+      const cx = curX + SIZE / 2;
+      const cy = curY + SIZE / 2;
+      const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
+      const now = performance.now();
+
+      if (isHoveringPanda || dist < 95) {
+        pauseUntil = now + 1500;
+        cursorActive = false;
+        targetX = curX;
+        targetY = curY;
+        clearPoseClasses();
+        el.classList.add("is-waving");
+        return;
+      }
+
+      if (now < pauseUntil) {
         cursorActive = false;
         targetX = curX;
         targetY = curY;
         return;
       }
 
-      const SIZE = getSize();
       cursorActive = true;
       jumpStart = null;
       lerpSpeed = 0.1;
@@ -873,14 +908,18 @@
 
   el.addEventListener("pointerenter", () => {
     isHoveringPanda = true;
+    pauseUntil = performance.now() + 1500;
     cursorActive = false;
+    targetX = curX;
+    targetY = curY;
     clearPoseClasses();
     el.classList.add("is-waving");
-    showBubble("Hi! I'm DIGIVOXEL AI — Click to chat!", 2200);
+    showBubble("Hi! I'm DIGIVOXEL AI Assistant — Click to chat!", 2200);
   });
 
   el.addEventListener("pointerleave", () => {
     isHoveringPanda = false;
+    pauseUntil = performance.now() + 600;
   });
 
   const GREETINGS = [
@@ -965,9 +1004,9 @@
     const SIZE = getSize();
     const r = getWordRect();
 
-    if ((!r || hasMouse) && !isTapping && !cursorActive && !jumpStart) {
+    if ((!r || hasMouse) && !isTapping && !cursorActive && !jumpStart && !isHoveringPanda && now >= pauseUntil) {
       targetX = window.innerWidth - SIZE - MARGIN;
-      targetY = window.innerHeight - SIZE - MARGIN;
+      targetY = window.innerHeight - SIZE - MARGIN - 10;
       lerpSpeed = 0.12;
       if (Math.hypot(targetX - curX, targetY - curY) > 6) {
         el.classList.add("is-moving");

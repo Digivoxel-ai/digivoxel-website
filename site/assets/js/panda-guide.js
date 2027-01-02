@@ -836,7 +836,41 @@
 
   let isHoveringPanda = false;
 
-  // Keep Panda steady so the user can move the mouse freely without the Panda chasing or shaking
+  // Smoothly follow mouse while moving; return to bottom-right corner when cursor stops
+  window.addEventListener(
+    "pointermove",
+    (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      hasMouse = true;
+      if (!welcomed && voiceEnabled) welcomed = true;
+      if (isTapping) return;
+
+      if (isHoveringPanda) {
+        cursorActive = false;
+        targetX = curX;
+        targetY = curY;
+        return;
+      }
+
+      const SIZE = getSize();
+      cursorActive = true;
+      jumpStart = null;
+      lerpSpeed = 0.1;
+      clearPoseClasses();
+      el.classList.add("is-moving");
+      targetX = clamp(e.clientX + 24, 4, window.innerWidth - SIZE - 4);
+      targetY = clamp(e.clientY + 24, 4, window.innerHeight - SIZE - 4);
+
+      clearTimeout(cursorIdleTimer);
+      cursorIdleTimer = setTimeout(() => {
+        cursorActive = false;
+        el.classList.remove("is-moving");
+      }, 1200);
+    },
+    { passive: true }
+  );
+
   el.addEventListener("pointerenter", () => {
     isHoveringPanda = true;
     cursorActive = false;
@@ -931,10 +965,10 @@
     const SIZE = getSize();
     const r = getWordRect();
 
-    if (!r && !isTapping && !cursorActive && !jumpStart) {
+    if ((!r || hasMouse) && !isTapping && !cursorActive && !jumpStart) {
       targetX = window.innerWidth - SIZE - MARGIN;
       targetY = window.innerHeight - SIZE - MARGIN;
-      lerpSpeed = 0.14;
+      lerpSpeed = 0.12;
       if (Math.hypot(targetX - curX, targetY - curY) > 6) {
         el.classList.add("is-moving");
       } else {
@@ -968,8 +1002,8 @@
       el.classList.contains("is-rolling") ||
       jumpStart !== null
     ) {
-      if (dx > 1.5) facing = 1;
-      else if (dx < -1.5) facing = -1;
+      if (dx > 12) facing = 1;
+      else if (dx < -12) facing = -1;
     } else {
       facing = 1;
     }
